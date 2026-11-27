@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>muse 完全自動化</title>
+<meta name="description" content="MetaのAIエージェント「Muse」で、SNS投稿とコンテンツ販売を自動化する方法を、動く画面と体験デモでまとめた非公式ガイド。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>/* muse 完全自動化 — 夜のあいだに働く相棒。藍の夜、ろうそくの琥珀、明け方の藤色。見出しは明朝、本文はゴシック、時刻と画面は等幅 */
+:root{--bg:#f6f1e7;--bg2:#efe8da;--panel:#fffdf8;--ink:#1b1630;--sub:#5d5777;--line:#dcd3c2;--amber:#c26a10;--amberbg:#ffe2b8;--lilac:#6a4fe0;--mint:#0f8f73;--rose:#d23a6e;--night:#0c0a1d;--nightink:#f3efff;--sh:0 14px 40px rgba(27,22,48,.12);
+--f-d:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--f-b:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;--f-m:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0a1d;--bg2:#131029;--panel:#17132f;--ink:#f3efff;--sub:#a9a2c9;--line:#2c2650;--amber:#ffb45e;--amberbg:#3a2a12;--lilac:#b6a4ff;--mint:#6fe3c1;--rose:#ff7aa8;--sh:0 14px 40px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#0c0a1d;--bg2:#131029;--panel:#17132f;--ink:#f3efff;--sub:#a9a2c9;--line:#2c2650;--amber:#ffb45e;--amberbg:#3a2a12;--lilac:#b6a4ff;--mint:#6fe3c1;--rose:#ff7aa8;--sh:0 14px 40px rgba(0,0,0,.5)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-b);font-size:16px;line-height:1.9;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,p,ol,ul{margin:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+[hidden]{display:none!important}
+.z-w{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+/* header */
+.z-hd{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.z-hd .z-w{display:flex;align-items:center;gap:12px;height:56px}
+.z-brand{display:flex;align-items:center;gap:8px;font-family:var(--f-d);font-weight:800;white-space:nowrap;font-size:17px}
+.z-brand svg{width:28px;height:28px;color:var(--ink)}
+.z-nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}.z-nav::-webkit-scrollbar{display:none}
+.z-nav a{white-space:nowrap;text-decoration:none;font-size:13px;font-weight:700;color:var(--sub);padding:6px 10px;border-radius:99px}
+.z-nav a.on,.z-nav a:hover{background:var(--ink);color:var(--bg)}
+.z-ib{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel)}
+/* hero (常に夜) */
+.z-hero{position:relative;background:radial-gradient(90% 70% at 78% 18%,#3a2a6b 0,transparent 60%),radial-gradient(70% 60% at 10% 100%,#5a2b3f 0,transparent 60%),linear-gradient(180deg,#0c0a1d,#151033);color:#f3efff;overflow:hidden;padding:54px 0 46px}
+.z-stars{position:absolute;inset:0;pointer-events:none}
+.z-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:z-tw 3.4s ease-in-out infinite}
+@keyframes z-tw{50%{opacity:.15}}
+.z-hg{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center}
+@media(max-width:880px){.z-hg{grid-template-columns:1fr}}
+.z-tag{display:inline-flex;gap:8px;align-items:center;font:600 12px var(--f-m);letter-spacing:.12em;color:#ffcf96;border:1px solid rgba(255,180,94,.45);border-radius:99px;padding:5px 12px}
+.z-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#ffb45e;box-shadow:0 0 10px #ffb45e;animation:z-tw 1.6s infinite}
+.z-hero h1{font-family:var(--f-d);font-weight:800;font-size:clamp(48px,10.5vw,118px);line-height:1.02;letter-spacing:.01em;margin:18px 0 6px}
+.z-hero h1 span{display:block;font-size:.5em;letter-spacing:.3em;color:#ffb45e;margin-top:.24em}
+.z-hero .z-lead{font-size:clamp(16px,2.2vw,20px);color:#d6cff2;max-width:30em;margin-top:16px}
+.z-own{margin-top:14px;font-size:13px;color:#a9a2c9}
+.z-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.z-b{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:1.5px solid currentColor;background:transparent;font-weight:900;text-decoration:none}
+.z-b.p{background:#ffb45e;border-color:#ffb45e;color:#1b1630}
+.z-b:hover{transform:translateY(-1px)}
+.z-orb{position:relative;display:grid;place-items:center}
+.z-orb svg{width:min(62%,250px);height:auto;overflow:visible;color:#f3efff}
+.z-m{stroke-dasharray:300;stroke-dashoffset:300;animation:z-draw 6s cubic-bezier(.6,0,.2,1) infinite}
+.z-sp{transform-origin:158px 49.6px;animation:z-spk 6s ease-in-out infinite}
+@keyframes z-rot{to{transform:rotate(360deg)}}
+@keyframes z-draw{0%{stroke-dashoffset:300;opacity:1}34%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes z-spk{0%,30%{transform:scale(0) rotate(-45deg);opacity:1}40%{transform:scale(1.25) rotate(0)}46%,64%{transform:scale(1)}55%{transform:scale(.82)}90%{transform:scale(1);opacity:1}100%{transform:scale(0);opacity:0}}
+.z-log{margin-top:14px;width:min(100%,400px);background:rgba(12,10,29,.66);border:1px solid rgba(182,164,255,.3);border-radius:14px;padding:12px 14px;font:12.5px/1.7 var(--f-m);min-height:148px}
+.z-log b{color:#ffb45e;font-weight:600}.z-log em{font-style:normal;color:#6fe3c1}
+.z-log div{animation:z-in .4s ease-out;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes z-in{from{opacity:0;transform:translateY(6px)}}
+/* sections */
+.z-sec{padding:70px 0 10px}
+.z-k{font:600 12px var(--f-m);letter-spacing:.18em;color:var(--amber)}
+.z-sec h2{font-family:var(--f-d);font-weight:800;font-size:clamp(28px,4.8vw,46px);line-height:1.3;margin:6px 0 12px}
+.z-intro{color:var(--sub);max-width:46em;margin-bottom:24px}
+.z-g{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}}@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.z-c{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.z-c h3{font-size:17px;font-weight:900;line-height:1.5;margin-bottom:6px}
+.z-c p,.z-c li{font-size:14.5px;color:var(--sub)}.z-c ul{padding-left:1.2em;margin-top:4px}
+.z-num{font:700 30px/1 var(--f-d);color:var(--amber)}
+.z-note{font-size:12.5px;color:var(--sub)}
+.z-warn{border-left:5px solid var(--amber);background:var(--amberbg);border-radius:10px;padding:12px 16px;font-size:14.5px}
+/* timeline */
+.z-tl{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity}
+.z-tl div{flex:none;width:190px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--lilac);border-radius:14px;padding:12px 14px}
+.z-tl div.jp{border-top-color:var(--amber)}
+.z-tl b{display:block;font:600 13px var(--f-m);color:var(--lilac)}.z-tl .jp b{color:var(--amber)}
+.z-tl span{font-size:13.5px;line-height:1.6;display:block;margin-top:2px}
+/* matrix */
+.z-tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7}
+th{background:var(--bg2);font-weight:900;white-space:nowrap}tr:last-child td{border-bottom:0}
+.s{display:inline-block;min-width:5.2em;text-align:center;font-weight:900;font-size:12.5px;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.s.ok{background:color-mix(in srgb,var(--mint) 22%,transparent);color:var(--mint)}
+.s.mid{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--amber)}
+.s.ng{background:color-mix(in srgb,var(--rose) 20%,transparent);color:var(--rose)}
+/* 体験デモ 共通の端末 */
+.z-lab{background:linear-gradient(180deg,#151033,#0c0a1d);color:#f3efff;border-radius:24px;padding:16px;box-shadow:var(--sh);border:1px solid #2c2650}
+.z-labg{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media(max-width:880px){.z-labg{grid-template-columns:1fr}}
+.z-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.z-chip{border:1px solid #4a4080;background:#1d1840;color:#f3efff;border-radius:99px;padding:8px 14px;font-size:13.5px;font-weight:700;min-height:40px}
+.z-chip[aria-pressed="true"]{background:#ffb45e;border-color:#ffb45e;color:#1b1630}
+.z-chat{background:#100d26;border:1px solid #2c2650;border-radius:16px;padding:14px;min-height:400px;display:flex;flex-direction:column;gap:10px}
+.z-msgs{flex:1;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;min-height:300px}
+.z-m-u,.z-m-a{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.7;animation:z-in .35s ease-out}
+.z-m-u{align-self:flex-end;background:#3b2f7a;border-bottom-right-radius:4px}
+.z-m-a{align-self:flex-start;background:#1d1840;border:1px solid #2c2650;border-bottom-left-radius:4px}
+.z-m-a small{display:block;font:600 11px var(--f-m);letter-spacing:.14em;color:#b6a4ff;margin-bottom:2px}
+.z-plan{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;font-size:13.5px}
+.z-plan li{display:flex;gap:8px;align-items:center;opacity:.45}
+.z-plan li::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #6c63a8}
+.z-plan li.run{opacity:1}.z-plan li.run::before{border-color:#ffb45e;border-top-color:transparent;animation:z-rot .8s linear infinite}
+.z-plan li.done{opacity:1}.z-plan li.done::before{border-color:#6fe3c1;background:#6fe3c1}
+.z-dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#b6a4ff;margin-right:4px;animation:z-bo 1s infinite}.z-dots i:nth-child(2){animation-delay:.15s}.z-dots i:nth-child(3){animation-delay:.3s}
+@keyframes z-bo{50%{transform:translateY(-5px);opacity:.5}}
+.z-ap{align-self:stretch;background:#fff8ec;color:#1b1630;border-radius:16px;padding:14px;border:2px solid #ffb45e;animation:z-in .35s ease-out}
+.z-ap h4{font-size:14px;font-weight:900;display:flex;gap:8px;align-items:center}
+.z-ap h4::before{content:"!";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffb45e;font:900 13px var(--f-m)}
+.z-ap dl{margin:8px 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.z-ap dt{color:#6b6480;font-weight:700}.z-ap dd{margin:0}
+.z-ap .bt{display:flex;flex-wrap:wrap;gap:6px}
+.z-ap button{border:1.5px solid #1b1630;background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:900;min-height:40px;color:#1b1630}
+.z-ap button.y{background:#1b1630;color:#fff}.z-ap button.n{border-color:#d23a6e;color:#d23a6e}
+.z-in{display:flex;gap:8px}
+.z-in input{flex:1;min-width:0;border-radius:12px;border:1px solid #4a4080;background:#17132f;color:#f3efff;padding:10px 12px;font:inherit;font-size:16px}
+.z-in button{border:0;border-radius:12px;background:#ffb45e;color:#1b1630;font-weight:900;padding:0 16px;min-height:44px}
+.z-side{display:grid;gap:12px;align-content:start}
+.z-pane{background:#100d26;border:1px solid #2c2650;border-radius:16px;padding:12px}
+.z-pane h4{font:600 11px var(--f-m);letter-spacing:.14em;color:#b6a4ff;margin-bottom:8px}
+.z-feed{display:grid;gap:8px;min-height:92px}
+.z-post{background:#fff;color:#1b1630;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.6;animation:z-in .4s ease-out}
+.z-post b{display:flex;align-items:center;gap:6px;font-size:12.5px}.z-post b::before{content:"";width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#b6a4ff,#ffb45e)}
+.z-post small{color:#6b6480;font-family:var(--f-m);font-size:11px}
+.z-empty{color:#7d76a3;font-size:13px;text-align:center;padding:18px 0}
+.z-sheet{width:100%;min-width:0;font:12px/1.5 var(--f-m);border-collapse:collapse}
+.z-sheet th,.z-sheet td{border:1px solid #2c2650;padding:5px 7px;background:transparent;color:#d6cff2;white-space:nowrap}
+.z-sheet th{color:#8f88b8;font-weight:600}
+.z-sheet .st{font-weight:700;border-radius:6px;padding:1px 6px}
+.st.w{background:#3a2a12;color:#ffb45e}.st.d{background:#0f3d33;color:#6fe3c1}.st.x{background:#40142a;color:#ff7aa8}
+.z-bars{display:flex;align-items:flex-end;gap:6px;height:84px}
+.z-bars i{flex:1;background:linear-gradient(#b6a4ff,#6a4fe0);border-radius:4px 4px 0 0;height:0;transition:height .7s cubic-bezier(.2,.9,.3,1)}
+.z-bars i.hi{background:linear-gradient(#ffd9a8,#ffb45e)}
+/* dial */
+.z-dg{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:22px;align-items:start}
+@media(max-width:880px){.z-dg{grid-template-columns:1fr}}
+.z-dial{position:relative;aspect-ratio:1;background:radial-gradient(circle at 50% 50%,#1d1840 0,#0c0a1d 70%);border-radius:50%;border:1px solid #2c2650;box-shadow:var(--sh)}
+.z-dial svg{position:absolute;inset:0;width:100%;height:100%}
+.z-hand{transform-origin:100px 100px;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.z-dot{cursor:pointer;transition:r .2s}
+.z-dc{position:absolute;inset:27%;display:grid;place-content:center;text-align:center;color:#f3efff}
+.z-dc b{font:700 clamp(26px,6vw,40px)/1 var(--f-m);color:#ffb45e}
+.z-dc span{font-size:12.5px;line-height:1.5;margin-top:6px;color:#d6cff2}
+.z-tasks{display:grid;gap:8px}
+.z-task{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:56px}
+.z-task input{flex:none;width:22px;height:22px;accent-color:var(--lilac)}
+.z-task time{flex:none;font:700 14px var(--f-m);color:var(--amber);width:6.4em}
+.z-task span{font-size:14px;line-height:1.5}.z-task small{display:block;color:var(--sub);font-size:12px}
+.z-task.on{border-color:var(--lilac)}
+/* code */
+.z-cd{position:relative;background:#100d26;color:#ece8ff;border-radius:14px;margin-top:12px;border:1px solid #2c2650}
+.z-cd pre{margin:0;padding:16px;white-space:pre-wrap;word-break:break-word;font:13px/1.75 var(--f-m);max-height:340px;overflow:auto}
+.z-cd h4{padding:12px 110px 0 16px;font-size:13.5px;color:#ffb45e;font-weight:900}
+.z-cp{position:absolute;right:10px;top:10px;border:0;border-radius:9px;background:#ffb45e;color:#1b1630;font-weight:900;font-size:12.5px;padding:7px 12px;min-height:34px}
+.z-cp.ok{background:#6fe3c1}
+/* 操作画面 */
+.z-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+.z-tab{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 14px;font-size:13.5px;font-weight:700;min-height:40px}
+.z-tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.z-og{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:20px;align-items:start}
+@media(max-width:760px){.z-og{grid-template-columns:1fr}}
+.z-phone{position:relative;border-radius:34px;background:#0c0a1d;border:8px solid #26203f;padding:14px 12px;min-height:520px;color:#f3efff;font-size:13.5px;line-height:1.6;box-shadow:var(--sh);overflow:hidden}
+.z-ph-h{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:10px}
+.z-ph-h i{width:28px;height:28px;border-radius:50%;background:conic-gradient(from 0deg,#b6a4ff,#ffb45e,#6fe3c1,#b6a4ff);display:block}
+.z-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#17132f;border:1px solid #2c2650;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.z-row b{font-weight:700}.z-row small{display:block;color:#8f88b8;font-size:11.5px}
+.z-btn{border:0;border-radius:9px;background:#b6a4ff;color:#1b1630;font-weight:900;font-size:12.5px;padding:6px 12px}
+.z-btn.g{background:#0f3d33;color:#6fe3c1}
+.hl{outline:3px solid #ffb45e;outline-offset:2px}
+.z-cur{position:absolute;left:0;top:0;width:26px;height:26px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,180,94,.3);border:2px solid #ffb45e;pointer-events:none;z-index:9;transition:transform .6s cubic-bezier(.3,.8,.3,1);transform:translate(150px,560px)}
+.z-cur.tap{background:rgba(255,180,94,.85)}
+.z-cap{background:var(--amberbg);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;min-height:50px}
+.z-steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;counter-reset:s}
+.z-steps li{counter-increment:s;display:flex;gap:10px;font-size:14px;color:var(--sub)}
+.z-steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font:700 12px var(--f-m)}
+.z-steps li.cur{color:var(--ink);font-weight:700}.z-steps li.cur::before{background:var(--amber);color:#fff}
+.z-steps li.done::before{background:var(--mint);color:#fff}
+.z-ctl{display:flex;gap:8px;margin-top:12px}
+.z-ctl button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:700;min-height:40px}
+/* recipes */
+.z-rc{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
+.z-rc h3{font-size:18px;font-weight:900;line-height:1.5}
+.z-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:700}
+.z-flow span{border-radius:8px;padding:3px 10px;background:var(--bg2)}
+.z-flow span.me{background:var(--amberbg);color:var(--amber)}
+.z-flow i{font-style:normal;color:var(--sub)}
+.z-seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.z-seg button{border:0;background:transparent;padding:10px 16px;font-weight:900;font-size:14px;min-height:44px}
+.z-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.z-acts{display:grid;gap:8px;margin-top:14px}
+.z-act{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.z-st{flex:none;font-weight:900;font-size:12.5px;border-radius:99px;padding:3px 12px;transition:background .3s,color .3s}
+.z-st.go{background:color-mix(in srgb,var(--mint) 22%,transparent);color:var(--mint)}
+.z-st.ask{background:color-mix(in srgb,var(--amber) 24%,transparent);color:var(--amber)}
+.z-st7{counter-reset:n;display:grid;gap:10px}
+.z-st7 li{list-style:none;counter-increment:n;display:grid;grid-template-columns:auto 1fr;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.z-st7 li::before{content:counter(n,decimal-leading-zero);font:700 26px/1.2 var(--f-d);color:var(--lilac)}
+.z-st7 b{display:block;font-weight:900}.z-st7 span{font-size:14.5px;color:var(--sub)}
+.z-pr{text-align:center}.z-pr b{display:block;font:700 30px/1.3 var(--f-d)}.z-pr small{color:var(--sub)}
+.z-ft{margin-top:70px;border-top:1px solid var(--line);padding:28px 0 60px;font-size:13px;color:var(--sub)}
+.z-ft ul{padding-left:1.2em;margin-top:6px}.z-ft a{word-break:break-all}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.z-m{stroke-dashoffset:0}.z-sp{transform:none}}
+.z-labg>*,.z-dg>*,.z-og>*,.z-hg>*,.z-g>*{min-width:0}.z-sheet td:nth-child(2){white-space:normal}
+.z-rc{align-content:start}.z-rc .z-cd pre{padding-top:54px}
+/* ===== 追加: 30秒の流れ ===== */
+.z-pipe{position:relative;margin:26px 0 10px;padding:8px 0}
+.z-pline{position:absolute;left:5%;right:5%;top:38px;height:4px;border-radius:4px;background:var(--line)}
+.z-pline i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--lilac),var(--amber));transition:width .7s cubic-bezier(.4,0,.2,1)}
+.z-pnodes{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.z-pn{border:0;background:transparent;display:grid;justify-items:center;gap:6px;padding:0;min-width:0}
+.z-pn i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font:700 22px/1 var(--f-m);font-style:normal;background:var(--panel);border:3px solid var(--line);transition:transform .35s cubic-bezier(.2,1.6,.4,1),border-color .3s,background .3s,box-shadow .3s}
+.z-pn b{font-size:13px;line-height:1.35;font-weight:900}.z-pn small{font:600 11px var(--f-m);color:var(--sub)}
+.z-pn.m.on i{border-color:var(--lilac);background:color-mix(in srgb,var(--lilac) 22%,var(--panel));transform:scale(1.14);box-shadow:0 0 0 8px color-mix(in srgb,var(--lilac) 18%,transparent)}
+.z-pn.y.on i{border-color:var(--amber);background:var(--amberbg);transform:scale(1.14);box-shadow:0 0 0 8px color-mix(in srgb,var(--amber) 20%,transparent)}
+.z-pn.c.on i{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 20%,var(--panel));transform:scale(1.14);box-shadow:0 0 0 8px color-mix(in srgb,var(--mint) 18%,transparent)}
+.z-pn.past i{border-color:var(--sub)}
+.z-pcap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:76px;font-size:15px}
+.z-pcap b{display:block;font-weight:900}
+.z-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--sub)}
+.z-leg span{display:inline-flex;align-items:center;gap:6px}.z-leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.z-leg i.m{background:var(--lilac)}.z-leg i.y{background:var(--amber)}.z-leg i.c{background:var(--mint)}
+@media(max-width:700px){.z-pnodes{grid-template-columns:1fr;gap:10px}.z-pn{grid-template-columns:auto 1fr auto;justify-items:start;align-items:center;gap:12px;text-align:left}.z-pn i{width:48px;height:48px;font-size:18px}.z-pline{left:22px;right:auto;top:30px;bottom:30px;width:4px;height:auto}.z-pline i{width:100%!important;height:0;transition:height .7s cubic-bezier(.4,0,.2,1)}}
+.z-gl b{display:block;font:800 18px/1.4 var(--f-d);color:var(--lilac)}
+/* ===== 販売の流れ ===== */
+.z-fun{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:stretch}
+.z-fs{position:relative;border:1px solid var(--line);border-right:0;background:var(--panel);padding:14px 22px 14px 16px;text-align:left;display:grid;gap:2px;align-content:start;min-width:0}
+.z-fs:first-child{border-radius:16px 0 0 16px}.z-fs:last-child{border-radius:0 16px 16px 0;border-right:1px solid var(--line)}
+.z-fs::after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;margin-top:-8px;background:inherit;border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg);z-index:2}
+.z-fs:last-child::after{display:none}
+.z-fs small{font:600 11px var(--f-m);letter-spacing:.1em;color:var(--sub)}
+.z-fs b{font-size:15.5px;font-weight:900;line-height:1.4}
+.z-fs em{font:700 clamp(22px,3vw,30px)/1.2 var(--f-d);font-style:normal;color:var(--amber)}
+.z-fs span{font-size:12px;color:var(--sub)}
+.z-fs .bar{height:6px;border-radius:6px;background:var(--bg2);overflow:hidden;margin-top:6px}
+.z-fs .bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--lilac),var(--amber));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.z-fs[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.z-fs[aria-selected="true"] small,.z-fs[aria-selected="true"] span{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.z-fs[aria-selected="true"] .bar{background:color-mix(in srgb,var(--bg) 20%,transparent)}
+.z-fd{margin-top:14px;display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.z-fd h3{font-size:14px;font-weight:900;margin-bottom:4px}.z-fd ul{padding-left:1.2em;font-size:14.5px;color:var(--sub)}
+.z-fd h3.m{color:var(--lilac)}.z-fd h3.y{color:var(--amber)}
+.z-fd .z-b{border-color:var(--ink);font-size:14px;min-height:44px;white-space:nowrap}
+@media(max-width:820px){.z-fun{grid-template-columns:1fr}.z-fs{border-right:1px solid var(--line);border-bottom:0;border-radius:0!important;padding:12px 16px 16px}.z-fs:first-child{border-radius:16px 16px 0 0!important}.z-fs:last-child{border-radius:0 0 16px 16px!important;border-bottom:1px solid var(--line)}.z-fs::after{right:auto;left:28px;top:auto;bottom:-9px;margin:0;transform:rotate(135deg)}.z-fd{grid-template-columns:1fr}}
+/* ===== 体験デモの追加 ===== */
+.z-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.z-mini i{aspect-ratio:1;border-radius:6px;background:#1d1840;border:1px solid #2c2650;display:grid;place-items:center;font:600 10px var(--f-m);font-style:normal;color:#6c63a8;transition:background .3s,color .3s,transform .3s}
+.z-mini i.f{color:#1b1630;transform:scale(1.04)}
+.z-mail{background:#fff;color:#1b1630;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.55;animation:z-in .4s ease-out}
+.z-mail b{display:block;font-size:13px}.z-mail small{font:600 11px var(--f-m);border-radius:6px;padding:1px 6px;margin-left:6px}
+.z-mail small.d{background:#e9e4ff;color:#4b36b8}.z-mail small.s{background:#d8f6ec;color:#0f6d58}.z-mail small.a{background:#ffe0ea;color:#b3204f}
+/* ===== 発売の14日 ===== */
+.z-lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.z-lg{grid-template-columns:1fr}}
+.z-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.z-day{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:grid;place-content:center;justify-items:center;gap:2px;padding:0;min-width:0;transition:transform .3s cubic-bezier(.2,1.6,.4,1),background .3s,color .3s}
+.z-day b{font:700 clamp(15px,2.6vw,22px)/1 var(--f-m)}.z-day small{font-size:10px;color:var(--sub)}
+.z-day.f{background:var(--c);color:#1b1630;border-color:var(--c)}.z-day.f small{color:#1b1630}
+.z-day[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px;transform:scale(1.06)}
+#cald h3{font-size:18px}#cald .ex{margin-top:8px;border-left:4px solid var(--lilac);padding:4px 0 4px 12px;font-size:15px;color:var(--ink)}
+/* ===== レシピの段階チップ ===== */
+.z-chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.z-chips2 button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 14px;font-size:13.5px;font-weight:700;min-height:40px}
+.z-chips2 button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#fff}
+:root[data-theme="dark"] .z-chips2 button[aria-pressed="true"]{color:#1b1630}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .z-chips2 button[aria-pressed="true"]{color:#1b1630}}
+.z-rc .z-stg{justify-self:start;font:600 11px var(--f-m);letter-spacing:.1em;color:var(--amber);border:1px solid currentColor;border-radius:99px;padding:1px 10px}
+/* 操作画面の追加部品 */
+.z-bars.go i{height:var(--h)}
+.z-tile{background:#17132f;border:1px solid #2c2650;border-radius:14px;padding:12px;animation:z-in .45s ease-out}
+.z-tile small{display:block;font:600 11px var(--f-m);color:#8f88b8}.z-tile b{font:700 24px/1.3 var(--f-m);color:#ffb45e}
+.z-tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.z-fs[aria-selected="true"] em{color:inherit}
+</style>
+</head>
+<body>
+<header class="z-hd"><div class="z-w">
+<a class="z-brand" href="#top" style="text-decoration:none" aria-label="muse 完全自動化 先頭へ"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M50 142V98a25 25 0 0 1 50 0v44M100 98a25 25 0 0 1 50 0v44" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 26c2.4 15 8.6 21.200 23.600 23.600-15 2.400-21.200 8.600-23.600 23.600-2.400-15-8.600-21.200-23.600-23.600 15-2.400 21.200-8.600 23.600-23.600z" fill="#ffb45e"/></svg>muse 完全自動化</a>
+<nav class="z-nav" id="nav"><a href="#quick">30秒で</a><a href="#what">Museとは</a><a href="#can">できること</a><a href="#flow">販売の流れ</a><a href="#try">体験する</a><a href="#dial">24時間の設計</a><a href="#launch">発売の14日</a><a href="#ops">操作画面</a><a href="#recipe">レシピ</a><a href="#rule">承認の決め方</a><a href="#start">始め方</a><a href="#care">注意点</a></nav>
+<button class="z-ib" id="th" type="button" aria-label="明るさを切り替え">◐</button>
+</div></header>
+
+<main id="top">
+<section class="z-hero"><div class="z-stars" id="stars"></div><div class="z-w"><div class="z-hg">
+<div>
+<span class="z-tag">非公式ガイド　2026年11月24日時点</span>
+<h1>muse<span>完全自動化</span></h1>
+<p class="z-lead">眠っているあいだに下書きがそろい、朝は承認を押すだけ。MetaのAIエージェント「Muse」で、SNS投稿とコンテンツ販売を回す設計図。動く画面で、流れをそのまま体験。</p>
+<div class="z-cta"><a class="z-b p" href="#try">▶ まず体験する</a><a class="z-b" href="#dial">24時間の設計を作る</a><a class="z-b" href="#recipe">依頼文をもらう</a></div>
+<p class="z-own">Meta社の公式サイトとは別の、個人による解説。画面は説明のための再現で、実物とは見た目が異なります。</p>
+</div>
+<div class="z-orb">
+<svg viewBox="0 0 200 200" role="img" aria-label="このサイトのマーク。一筆書きのmの線と、右上にひらめきの光"><path class="z-m" d="M50 142V98a25 25 0 0 1 50 0v44M100 98a25 25 0 0 1 50 0v44" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" pathLength="300"/><path class="z-sp" d="M158 26c2.4 15 8.6 21.200 23.600 23.600-15 2.400-21.200 8.600-23.600 23.600-2.400-15-8.600-21.200-23.600-23.600 15-2.400 21.200-8.600 23.600-23.600z" fill="#ffb45e"/></svg>
+<div class="z-log" id="log" aria-label="1日の動きの例" role="log"></div>
+</div>
+</div></div></section>
+
+<section class="z-sec" id="quick"><div class="z-w">
+<div class="z-k">00　IN 30 SECONDS</div>
+<h2>30秒でわかる、この仕組み</h2>
+<p class="z-intro">むずかしい設定は後回し。まず全体の形だけ。下の線の上を、仕事が左から右へ流れる図。丸を押すと、その場面の説明に切り替わります。</p>
+<div class="z-g g3">
+<div class="z-c"><div class="z-num">1</div><h3>準備はMuse</h3><p>ネタ集め、下書き、表への記入。寝ている間や移動中に、裏で進みます。</p></div>
+<div class="z-c"><div class="z-num">2</div><h3>あなたは承認だけ</h3><p>朝に届くカードを読んで、許可を押す。人の手が要るのは、基本ここだけ。</p></div>
+<div class="z-c"><div class="z-num">3</div><h3>売れたあともMuse</h3><p>商品は自動で届き、売上は毎週まとまって届く。次に何を出すかも提案されます。</p></div>
+</div>
+<div class="z-pipe" id="pipe" role="group" aria-label="1日の仕事の流れ"><div class="z-pline"><i id="pfill"></i></div><div class="z-pnodes" id="pnodes"></div></div>
+<div class="z-pcap" id="pcap" aria-live="polite"></div>
+<div class="z-leg"><span><i class="m"></i>Museがやる</span><span><i class="y"></i>あなたがやる</span><span><i class="c"></i>お客さんの行動</span></div>
+</div></section>
+
+<section class="z-sec" id="what"><div class="z-w">
+<div class="z-k">01　WHAT IS MUSE</div>
+<h2>Museは、頼んだ仕事を裏で進めるAI</h2>
+<p class="z-intro">MetaのMeta Superintelligence Labsが作った、個人向けのAIエージェント。質問に答えて終わるチャットとは違い、利用者ごとに用意されたクラウド上の専用の環境で作業を続け、承認が必要な場面だけ声をかけてきます。</p>
+<div class="z-g g3">
+<div class="z-c"><div class="z-num">常駐</div><h3>アプリを閉じても動く</h3><p>時間のかかる作業は裏で継続。状況が変わったときや、承認が必要なときに通知が届きます。</p></div>
+<div class="z-c"><div class="z-num">定期</div><h3>毎朝、毎週をまかせる</h3><p>「毎週月曜9時に」と会話で頼むだけで、くり返しの作業を登録。やめるまで続く、公式の機能。</p></div>
+<div class="z-c"><div class="z-num">承認</div><h3>外に出す前に必ず止まる</h3><p>投稿、送信、購入のような操作は、実行前に確認が入る設計。主導権は利用者側にあります。</p></div>
+</div>
+<h3 style="margin:28px 0 8px;font-size:18px;font-weight:900">これまでの流れ（2026年）</h3>
+<div class="z-tl" tabindex="0" aria-label="Museの年表。横にスクロールできます">
+<div><b>9月8日</b><span>米国で提供開始</span></div>
+<div><b>9月23日</b><span>Meta Connectで、仕事向けの連携先などを発表</span></div>
+<div><b>9月29日</b><span>Muse for Small Businessを発表（米国とカナダ）</span></div>
+<div><b>10月12日</b><span>新モデル Muse Wonder を発表</span></div>
+<div class="jp"><b>10月23日</b><span>日本で提供開始。北米以外で初めて</span></div>
+<div><b>11月5日</b><span>音声とアバターの Muse Voice を米国で開放</span></div>
+<div><b>11月6日</b><span>専用画面を作れる Spaces と、記憶と粘り強さを高めたモデル更新を発表</span></div>
+<div><b>11月17日</b><span>オーストラリアで提供開始</span></div>
+</div>
+<div class="z-g g2" style="margin-top:14px">
+<div class="z-c"><h3>日本で使える場所とつながる先</h3><ul><li>iOSアプリ、Androidアプリ、Web（muse.ai）</li><li>公式発表に名前があるつながる先　Gmail、Googleカレンダー、Instagram、Stripe、Shopify、Trip.com、Agoda、Klook</li><li>マネーフォワード MEは連携開始と報じられています</li><li>メルカリ、チケットぴあは「連携を進める」段階</li></ul></div>
+<div class="z-c"><h3>日本ではまだ案内待ちのもの</h3><ul><li>高度な音声モードと、表情のあるアバター</li><li>Muse専用のメールアドレス</li><li>Muse for Small Business（広告アカウントやFacebookページの分析など）は、米国とカナダが対象</li><li>WhatsAppからの指示は、日本向け発表に記載なし</li></ul></div>
+</div>
+<h3 style="margin:28px 0 8px;font-size:18px;font-weight:900">ことばの早見表</h3>
+<div class="z-g g3">
+<div class="z-c z-gl"><b>コネクター</b><p>Museと外のアプリをつなぐ入口。このサイトでは「つながる先」と呼んでいます。</p></div>
+<div class="z-c z-gl"><b>定期タスク</b><p>「毎朝7時20分に」のように、決めた時刻にくり返す仕事。</p></div>
+<div class="z-c z-gl"><b>承認カード</b><p>投稿や送信の前に届く確認の画面。内容を読んで、許可か却下を選びます。</p></div>
+<div class="z-c z-gl"><b>Upcoming</b><p>これから動く予定の一覧。登録した定期タスクは、ここで確認。</p></div>
+<div class="z-c z-gl"><b>Spaces</b><p>言葉で頼むと、Museの中に自分専用の画面を作れる機能。日本でも対象。</p></div>
+<div class="z-c z-gl"><b>利用枠</b><p>1週間に使える作業量の上限。定期タスクは、動くたびに少しずつ消費します。</p></div>
+</div>
+</div></section>
+
+<section class="z-sec" id="can"><div class="z-w">
+<div class="z-k">02　CAN AND CANNOT</div>
+<h2>SNSと販売で、どこまで任せられるか</h2>
+<p class="z-intro">「完全自動化」という言葉どおりに、すべてが勝手に公開される作りではありません。先に線引きを確認。公式の説明と、実際に使った人の報告を分けて書いています。</p>
+<div class="z-tw"><table>
+<thead><tr><th>やりたいこと</th><th>状況</th><th>くわしく</th></tr></thead><tbody>
+<tr><td>毎朝、毎週の定期タスク</td><td><span class="s ok">できる</span></td><td>公式の機能。会話で頼んで登録、アシスタントのアイコンから「Upcoming」で一覧を確認。</td></tr>
+<tr><td>Threadsへ文章を投稿</td><td><span class="s mid">承認つき</span></td><td>利用者の報告では、承認カードに出た文章を承認すると投稿。公式のつながる先の例にThreadsの名前はなく、画像の自動添付は未確認。</td></tr>
+<tr><td>Instagramへ投稿（フィード、リール、ストーリーズ）</td><td><span class="s mid">承認つき</span></td><td>利用者の報告。画像や動画は自分で用意して渡す形。アンケートと質問のスタンプは付けられないとの報告。</td></tr>
+<tr><td>時間を決めて投稿</td><td><span class="s mid">承認つき</span></td><td>指定した時刻にMuseが準備して承認を求める方式。承認した瞬間に公開されるので、秒単位の予約にはなりません。</td></tr>
+<tr><td>承認なしで勝手に公開</td><td><span class="s ng">前提にしない</span></td><td>Metaは「承認なしに公開、送信、支払いは行われない」と説明。朝に承認だけ押す流れで設計するのが確実。</td></tr>
+<tr><td>自分のアカウントの数字を分析</td><td><span class="s ok">できる</span></td><td>全体の表示とリーチ、フォロワーの増減、投稿ごとのいいねとコメント。保存、シェア、投稿ごとのリーチは取れないとの報告。</td></tr>
+<tr><td>ほかのアカウントの調査</td><td><span class="s ok">できる</span></td><td>公開されている投稿を集めて表にまとめる使い方。再生数と保存数は取れないとの報告。</td></tr>
+<tr><td>DMの自動返信</td><td><span class="s ng">未確認</span></td><td>DMは別のつなぎ方が必要という報告があるだけで、手順は確認できていません。</td></tr>
+<tr><td>自動いいね、自動フォロー</td><td><span class="s ng">やらない</span></td><td>各SNSの規約に触れるおそれ。このサイトでは扱いません。</td></tr>
+<tr><td>Shopifyでデジタル商品を登録</td><td><span class="s ok">できる</span></td><td>Shopifyの公式ヘルプに記載。ファイルやリンクを商品にして、購入者へ自動でメール配信。変更には書き込みの許可が必要。</td></tr>
+<tr><td>Shopifyで割引コードを作る</td><td><span class="s ok">できる</span></td><td>割合で引くコードを作成可能。金額固定の割引と、既存コードの変更は対象外。返金や注文の編集もできません。</td></tr>
+<tr><td>Stripeでの販売</td><td><span class="s mid">要確認</span></td><td>日本で使えるつながる先に名前あり。売り手として何を操作できるかは、接続画面の権限の説明で確かめてください。</td></tr>
+<tr><td>noteへの自動投稿</td><td><span class="s ng">つながる先なし</span></td><td>記事の下書きまでをMuseに任せて、貼り付けと公開は自分で行う流れが現実的。</td></tr>
+<tr><td>メルマガの一斉配信</td><td><span class="s ng">向かない</span></td><td>Museのメールアドレスは一斉配信向けではないと公式が説明。日本での提供も案内待ち。</td></tr>
+<tr><td>Gmailで返信の下書きと送信</td><td><span class="s mid">承認つき</span></td><td>下書きは自動、送信の前に確認。送ったメールは取り消せない点に注意。</td></tr>
+</tbody></table></div>
+<p class="z-note" style="margin-top:8px">「利用者の報告」は、2026年10月から11月に公開された個人の記事にもとづく内容。機能は短い間隔で変わるため、使う前にアプリの表示で確認してください。</p>
+</div></section>
+
+<section class="z-sec" id="flow"><div class="z-w">
+<div class="z-k">03　SALES FLOW</div>
+<h2>コンテンツ販売の流れと、任せられる場所</h2>
+<p class="z-intro">知ってもらう所から、買ったあとまで。5つの段階のどこをMuseに任せられるかを、1枚の図に。段階を押すと、任せる仕事と、自分でやる仕事が出ます。</p>
+<div class="z-fun" id="fun" role="tablist" aria-label="販売の5つの段階"></div>
+<div class="z-fd" id="fd" aria-live="polite"></div>
+<p class="z-note" style="margin-top:8px">人数は、流れを説明するための例。実際の数字は、テーマや商品で大きく変わります。</p>
+</div></section>
+
+<section class="z-sec" id="try"><div class="z-w">
+<div class="z-k">03　TRY IT HERE</div>
+<h2>このページの中で、流れを体験する</h2>
+<p class="z-intro">下の画面は、Museとのやり取りを再現した体験版。6つの依頼から選ぶと、Museが段取りを進め、必要な場面で承認カードを出してきます。許可か却下か、選んだほうで右側の結果が変わる仕掛け。</p>
+<div class="z-lab"><div class="z-chips" id="chips" role="group" aria-label="試す依頼を選ぶ"></div>
+<div class="z-labg">
+<div class="z-chat"><div class="z-msgs" id="msgs" aria-live="polite"></div>
+<form class="z-in" id="chatf"><input id="chati" type="text" autocomplete="off" aria-label="Museへの依頼を入力" placeholder="上の依頼を選ぶか、言葉を入れて送信"><button type="submit">送る</button></form></div>
+<div class="z-side">
+<div class="z-pane" id="feedP"><h4>THREADS　公開された投稿</h4><div class="z-feed" id="feed"><p class="z-empty">まだ何も公開されていません</p></div></div>
+<div class="z-pane" id="sheetP"><h4>SHEET　投稿管理表</h4><div style="overflow-x:auto"><table class="z-sheet" id="sheet"><thead><tr><th>日付</th><th>本文</th><th>状態</th></tr></thead><tbody></tbody></table></div></div>
+<div class="z-pane" id="repP" hidden><h4 id="repH">REPORT　先週の反応</h4><div class="z-bars" id="bars"></div><p class="z-note" style="color:#a9a2c9;margin-top:6px" id="repT"></p></div>
+<div class="z-pane" id="shopP" hidden><h4>SHOP　商品</h4><div id="shop"><p class="z-empty">まだ商品はありません</p></div></div>
+<div class="z-pane" id="calP" hidden><h4>SHEET　発売までの14日</h4><div class="z-mini" id="mini"></div><p class="z-note" style="color:#a9a2c9;margin-top:6px" id="miniT">承認すると、14日分が表に入ります</p></div>
+<div class="z-pane" id="mailP" hidden><h4>GMAIL　下書き</h4><div id="mail" class="z-feed"></div></div>
+</div></div></div>
+<p class="z-note" style="margin-top:8px">体験版は、実際のMuseやSNSにはつながっていません。承認の選択肢は、公式ヘルプにある内容を日本語にしたもの。</p>
+</div></section>
+
+<section class="z-sec" id="dial"><div class="z-w">
+<div class="z-k">04　24 HOURS</div>
+<h2>24時間の設計図を、自分で組む</h2>
+<p class="z-intro">任せたい仕事にチェックを入れると、時計に点が灯り、Museにそのまま貼れる依頼文が完成。時計の点を押すと、その時刻の仕事を確認できます。</p>
+<div class="z-dg">
+<div><div class="z-dial"><svg viewBox="0 0 200 200" id="dialsvg" role="img" aria-label="24時間の時計。選んだ仕事の時刻に点が灯る"></svg><div class="z-dc"><b id="dct">07:20</b><span id="dcs">仕事を選ぶと、ここに内容が出ます</span></div></div>
+<p class="z-note" style="margin-top:10px;text-align:center">上が0時、右が6時、下が12時、左が18時</p></div>
+<div><div class="z-tasks" id="tasks"></div>
+<div class="z-cd"><h4>Museに貼る依頼文</h4><pre id="dialout"></pre><button class="z-cp" type="button" id="dialcp">コピー</button></div>
+<p class="z-note" style="margin-top:8px">定期タスクは、動くたびに利用枠を消費します。無料の範囲で試すなら、1日1回の確認から。</p></div>
+</div>
+</div></section>
+
+<section class="z-sec" id="launch"><div class="z-w">
+<div class="z-k">06　LAUNCH</div>
+<h2>発売までの14日を、表で見る</h2>
+<p class="z-intro">発売日から逆算して、毎日の投稿に役割を持たせた例。再生すると、1日ずつ表が埋まる仕掛け。日付を押すと、その日の役割と書き出しの例を確認できます。</p>
+<div class="z-lg">
+<div><div class="z-cal" id="cal" role="group" aria-label="発売までの14日"></div>
+<div class="z-ctl"><button type="button" id="calplay">▶ 再生</button></div>
+<div class="z-leg"><span><i style="background:#b6a4ff"></i>共感と考え方</span><span><i style="background:#6fe3c1"></i>中身と作った理由</span><span><i style="background:#ffb45e"></i>予告と質問への答え</span><span><i style="background:#ff7aa8"></i>発売</span></div></div>
+<div><div class="z-c" id="cald"></div>
+<div class="z-cd"><h4>この表を作らせる依頼文</h4><pre id="calpr"></pre><button class="z-cp" type="button" id="calcp">コピー</button></div></div>
+</div>
+</div></section>
+
+<section class="z-sec" id="ops"><div class="z-w">
+<div class="z-k">05　SCREENS</div>
+<h2>操作の流れを、動く画面で見る</h2>
+<p class="z-intro">つなぐ、頼む、確かめる、承認する、商品を登録する、売上を見る、専用の画面を作る。7つの場面を自動で再生。ボタンや項目の名前は、公式ヘルプと利用者の記事にあるものを使っています。</p>
+<div class="z-tabs" id="otabs" role="tablist"></div>
+<div class="z-og">
+<div class="z-phone" id="ostage"></div>
+<div><div class="z-cap" id="ocap" aria-live="polite">　</div><ol class="z-steps" id="osteps"></ol><div class="z-ctl"><button type="button" id="opause">一時停止</button><button type="button" id="oagain">最初から</button></div></div>
+</div>
+</div></section>
+
+<section class="z-sec" id="recipe"><div class="z-w">
+<div class="z-k">06　RECIPES</div>
+<h2>そのまま貼れる、自動化のレシピ</h2>
+<p class="z-intro">黄色の印は、人が行う部分。そのほかはMuseの担当。【　】の中を自分の内容に置き換えて使ってください。</p>
+<div class="z-seg" role="group" aria-label="レシピの種類"><button type="button" data-g="sell" aria-pressed="true">コンテンツ販売</button><button type="button" data-g="sns" aria-pressed="false">SNS投稿</button><button type="button" data-g="base" aria-pressed="false">土台づくり</button></div>
+<div class="z-chips2" id="stg" role="group" aria-label="販売の段階でしぼる"></div>
+<p class="z-note" id="reccount" style="margin-top:8px"></p>
+<div class="z-g g2" id="recs" style="margin-top:14px"></div>
+</div></section>
+
+<section class="z-sec" id="rule"><div class="z-w">
+<div class="z-k">07　APPROVAL</div>
+<h2>どこで止めるかを、先に決める</h2>
+<p class="z-intro">「設定」から「Permissions」を開くと、確認の入り方を選べます。下の切り替えで、Museが止まる場面の違いを確認。</p>
+<div class="z-seg" role="group" aria-label="確認の入り方" id="modes"><button type="button" data-m="some" aria-pressed="true">Ask for some actions</button><button type="button" data-m="all" aria-pressed="false">Always ask（常に確認）</button></div>
+<div class="z-acts" id="acts"></div>
+<div class="z-g g2" style="margin-top:16px">
+<div class="z-c"><h3>承認カードの選択肢</h3><ul><li>1回だけ許可（Allow once）</li><li>このタスクを許可（Allow for this task）</li><li>このサイトを許可（Allow for this site）</li><li>常に許可（Always allow）　そのつながる先での同じ種類の操作を、以後は聞かずに通す</li><li>却下（Deny）</li></ul></div>
+<div class="z-c"><h3>おすすめの置き方</h3><ul><li>使い始めは「常に確認」。Museの動きを一通り見てから緩める</li><li>調べものや集計だけの定期タスクは「このタスクを許可」</li><li>投稿、送信、購入は毎回の確認を残す</li><li>定期タスクごとの許可は「Manage permissions」の「Artifacts and scheduled tasks」で見直し</li></ul></div>
+</div>
+</div></section>
+
+<section class="z-sec" id="start"><div class="z-w">
+<div class="z-k">08　GET STARTED</div>
+<h2>始め方と、料金の目安</h2>
+<ol class="z-st7" style="padding:0">
+<li><div><b>Metaのアカウントを用意</b><span>FacebookかInstagramのアカウント、またはメールアドレスや電話番号で作成。18歳以上が対象。</span></div></li>
+<li><div><b>アプリかmuse.aiを開く</b><span>iOS、Android、Webのどれでも同じMuseにつながります。名前や話し方も最初に設定。</span></div></li>
+<li><div><b>学習への利用を見直す</b><span>会話をAIの学習に使う設定は、止めることができます。気になる人は最初に確認を。</span></div></li>
+<li><div><b>つながる先を読み取りから接続</b><span>「設定」「コネクター」「Connect」「次へ」の順。チャットで「Gmailをリンクして」と頼む方法もあります。</span></div></li>
+<li><div><b>確認の入り方を「常に確認」に</b><span>慣れるまでは、すべての操作の前で止まる設定が安心。</span></div></li>
+<li><div><b>1回きりの仕事で試す</b><span>先週の投稿の振り返りなど、読み取りだけの依頼から。返ってくる内容の正確さを自分の目で確かめます。</span></div></li>
+<li><div><b>定期タスクを1つだけ登録</b><span>うまく回ったら数を増やす流れ。「Upcoming」で一覧を見て、不要なものは会話で取り消し。</span></div></li>
+</ol>
+<div class="z-g g3" style="margin-top:18px">
+<div class="z-c z-pr"><small>無料</small><b>0ドル</b><p>基本機能の多くを利用可能。週ごとの利用枠あり（数字は公式に未公表）。</p></div>
+<div class="z-c z-pr"><small>Power</small><b>月20ドル</b><p>週5億トークンの利用枠と報じられています。</p></div>
+<div class="z-c z-pr"><small>Maximum</small><b>月100ドル</b><p>週30億トークンの利用枠と報じられています。</p></div>
+</div>
+<p class="z-note" style="margin-top:8px">金額と利用枠は、報道と利用者の報告による情報。日本向けの公式発表に金額の記載はなく、有料プランは使えない地域もあります。申し込みの前に、アプリの「設定」の表示で確認を。</p>
+</div></section>
+
+<section class="z-sec" id="care"><div class="z-w">
+<div class="z-k">09　CAUTION</div>
+<h2>任せる前に知っておくこと</h2>
+<div class="z-g g2">
+<div class="z-c"><h3>承認は「予約」と別物</h3><p>承認した瞬間に公開される仕組み。朝の承認を逃すと、その日の分は出ません。承認カードには期限があり、翌日の分に置き換わる場合もあるとの報告。</p></div>
+<div class="z-c"><h3>数字と事実は自分の目で</h3><p>Museが書いた文章には、数字や固有名詞の誤りが混ざることがあります。投稿や商品説明は、公開前に必ず読み直しを。</p></div>
+<div class="z-c"><h3>プライバシーの設定</h3><p>Metaは、会話と専用環境の中のデータを広告の仕組みと共有しないと説明。ただしMuseでの閲覧や予約は、ほかの場所の広告に影響しうるとも書かれています。</p></div>
+<div class="z-c"><h3>過去に起きた問題</h3><p>10月に、共有リンクの題名が外から見える状態だったと報告され、Metaは共有機能を一時止めて修正。Amazonは、Museによる代わりの購入を遮断したと報じられています。</p></div>
+<div class="z-c"><h3>外のページからの指示</h3><p>Museが開いたWebページに、悪意のある指示文が仕込まれている場合があります。知らないサイトを開く前の確認は、残しておくのが無難。</p></div>
+<div class="z-c"><h3>規約と表示</h3><p>自動のいいねやフォローは行わないこと。有料の商品を紹介する投稿では、各SNSと景品表示法のルールにそった表示を。</p></div>
+</div>
+</div></section>
+</main>
+
+<footer class="z-ft"><div class="z-w">
+<p style="font-weight:900;color:var(--ink)">参考にした情報（2026年11月24日に確認）</p>
+<ul>
+<li>Meta 日本向け発表（2026年10月23日） <a href="https://about.fb.com/ja/news/2026/10/muse-personal-ai-agent-launches-in-japan/" target="_blank" rel="noopener">about.fb.com/ja</a></li>
+<li>Meta ヘルプセンター　リマインダーと日時指定タスク <a href="https://www.meta.com/help/superintelligence/1484325780075655/" target="_blank" rel="noopener">meta.com/help</a></li>
+<li>Meta ヘルプセンター　承認の仕組み <a href="https://www.meta.com/help/superintelligence/1385290430137537/" target="_blank" rel="noopener">meta.com/help</a></li>
+<li>Meta ヘルプセンター　Museのメールアドレス <a href="https://www.meta.com/help/superintelligence/1149305437517250/" target="_blank" rel="noopener">meta.com/help</a></li>
+<li>Meta オーストラリア向け発表（2026年11月17日） <a href="https://about.fb.com/news/2026/11/muse-is-now-available-in-australia/" target="_blank" rel="noopener">about.fb.com</a></li>
+<li>Shopify ヘルプセンター　Muse向けコネクター <a href="https://help.shopify.com/en/manual/ai-powered-tools/connecting-ai-tools/shopify-connector-for-muse" target="_blank" rel="noopener">help.shopify.com</a></li>
+<li>技術評論社 gihyo.jp　Museのモデル更新とSpaces <a href="https://gihyo.jp/article/2026/11/meta-muse-updates" target="_blank" rel="noopener">gihyo.jp</a></li>
+<li>TECHSCORE BLOG、AI革命ポータル、Qiita、PC Watch、PPC Land の解説記事と、note・Substackに公開された利用者の記事（Threadsの半自動化、Instagramの活用）</li>
+</ul>
+<p style="margin-top:12px">このサイトは、Meta社および関係各社とは無関係の、個人による解説です。「Muse」ほかの名称は各社の商標。機能、料金、提供地域は予告なく変わります。収益や成果の約束はなし。</p>
+</div></footer>
+
+<script>(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sleep(ms){return new Promise(function(r){setTimeout(r,reduce?Math.min(ms,60):ms)})}
+function copy(t,btn){function ok(){var o=btn.textContent;btn.textContent='コピーしました';btn.classList.add('ok');setTimeout(function(){btn.textContent=o;btn.classList.remove('ok')},1500)}
+  function fb(){var ta=el('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-999px;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){btn.textContent='長押しで選択してコピー'}ta.remove()}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+
+/* 明るさ・ナビ */
+var root=document.documentElement;
+$('#th').addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',d?'light':'dark')});
+var links=$$('#nav a');
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});links.forEach(function(a){var s=$(a.getAttribute('href'));if(s)io.observe(s)})}
+
+/* 星と、1日の動きのログ */
+(function(){var st=$('#stars'),h='',i,r=function(){return Math.random()};for(i=0;i<46;i++)h+='<i style="left:'+(r()*100).toFixed(1)+'%;top:'+(r()*100).toFixed(1)+'%;animation-delay:'+(-r()*3.4).toFixed(2)+'s;opacity:'+(.3+r()*.7).toFixed(2)+'"></i>';st.innerHTML=h;
+  var L=[['06:30','ネタ集め','ニュース5本を要約'],['07:20','Threads','今日の投稿を承認待ちに'],['07:24','あなた','承認 → <em>公開</em>'],['07:25','管理表','状態を「投稿済み」に'],['09:00','週報','先週の反応をレポート'],['12:00','Gmail','返信の下書きを3通'],['18:00','下書き','来週の投稿7本を表へ'],['20:00','売上','今週の売上を集計']];
+  var box=$('#log'),n=0;function add(){var x=L[n%L.length];var d=el('div',null,'<b>'+x[0]+'</b>　'+x[1]+'　'+x[2]);box.appendChild(d);while(box.children.length>6)box.removeChild(box.firstChild);n++}
+  for(i=0;i<(reduce?6:3);i++)add();if(!reduce)setInterval(add,1900)})();
+
+/* ===== 体験デモ（チャットと承認） ===== */
+var SHEET=[['昨日','続かない人に共通する、朝の3つの習慣','d'],['今日','朝5分の片づけは、机の上の3つだけ','w'],['明日','やる気に頼らない、仕組みの作り方','w']];
+var STN={w:'未投稿',d:'投稿済み',x:'中止'};
+function drawSheet(){$('#sheet tbody').innerHTML=SHEET.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td><span class="st '+r[2]+'">'+STN[r[2]]+'</span></td></tr>'}).join('')}
+drawSheet();
+var SC={
+ threads:{panes:['feedP','sheetP'],chip:'毎朝のThreads投稿',user:'毎朝7時20分に投稿管理表を見て、今日の分のThreads投稿を承認に回して',
+  plan:['投稿管理表を開く','今日の日付で「未投稿」の行を探す','文字数を確認（500字以内）','承認カードを用意'],
+  ap:{title:'Threadsに投稿します',rows:[['投稿先','@your_account'],['本文','朝5分の片づけは、机の上の3つだけ。'],['文字数','18字']],more:'承認すると、すぐに公開。表の時刻どおりの予約にはなりません。'},
+  ok:function(){var f=$('#feed');if($('.z-empty',f))f.innerHTML='';f.insertBefore(el('div','z-post','<b>@your_account</b>朝5分の片づけは、机の上の3つだけ。<br><small>たったいま　Museから投稿</small>'),f.firstChild);SHEET[1][2]='d';drawSheet();return '投稿完了。管理表の状態を「投稿済み」に変えて、投稿のURLと時刻も書き込んであります。'},
+  ng:'投稿は行っていません。管理表は「未投稿」のまま。必要になったら、もう一度声をかけてください。'},
+ report:{panes:['repP'],chip:'先週の振り返り',user:'先週のInstagramとThreadsを振り返って、今週試すことを3つ出して',
+  plan:['直近7日の投稿を取得','いいねとコメントを集計','反応が多い投稿の共通点を整理','レポートを作成'],
+  done:function(){$('#repH').textContent='REPORT　先週の反応';var v=[38,52,30,88,46,61,34],b=$('#bars');b.innerHTML=v.map(function(x,i){return '<i class="'+(i===3?'hi':'')+'"></i>'}).join('');setTimeout(function(){$$('i',b).forEach(function(e,i){e.style.height=v[i]+'%'})},60);$('#repT').textContent='木曜の投稿が最多。冒頭を質問で始めた投稿に反応が集まっています。';
+   return '読み取りだけの作業なので、確認なしで進めました。保存数とシェア数は取得できないため、「未取得」の扱い。<br><br>今週試すこと<br>1. 冒頭を質問で始める投稿を3本<br>2. 反応の多かった木曜の同じ時間帯に1本<br>3. コメントが付いた投稿の続編を1本'}},
+ shop:{panes:['shopP'],chip:'教材を商品登録',user:'PDFの教材をShopifyにデジタル商品として下書き登録して、発売記念の20%オフのコードも作って',
+  plan:['受け取ったPDFを確認','商品名と説明文を作成','デジタル商品として下書きを準備','割引コードを準備','承認カードを用意'],
+  ap:{title:'Shopifyに書き込みます',rows:[['作成','デジタル商品（下書き）'],['商品名','朝5分の片づけ 実践シート'],['価格','980円'],['割引コード','LAUNCH20（20%オフ）']],more:'商品は下書きの状態で作成。公開は、内容を確かめてから別に行います。返金や注文の変更は、つながる先からは不可。'},
+  ok:function(){$('#shop').innerHTML='<div class="z-post"><b>朝5分の片づけ 実践シート</b>デジタル商品　980円　購入者へ自動でメール配信<br><small>状態　下書き　／　コード LAUNCH20</small></div>';return '下書きの商品と、割引コード LAUNCH20 を作成。説明文を読んで問題がなければ、「公開して」と伝えてください。'},
+  ng:'Shopifyには何も書き込んでいません。商品名や価格を直したい場合は、そのまま指示をどうぞ。'}
+,
+ launch:{panes:['calP'],chip:'発売の告知14日分',user:'12月8日に教材を発売するので、14日間の告知カレンダーを作って管理表に入れて',
+  plan:['発売日から逆算','前半、中盤、直前の役割を決める','投稿文を14本作成','管理表への追加を準備'],
+  pre:function(){$('#mini').innerHTML=Array.apply(null,Array(14)).map(function(_,i){return '<i>'+(i+1)+'</i>'}).join('');$('#miniT').textContent='承認すると、14日分が表に入ります'},
+  ap:{title:'スプレッドシートに書き込みます',rows:[['書き込み先','投稿管理表'],['追加','14行（すべて「未投稿」）'],['期間','11月25日から12月8日']],more:'表への書き込みは、あとから自分で修正可能。投稿は、毎朝の承認まで行われません。'},
+  ok:function(){var c=['#b6a4ff','#b6a4ff','#b6a4ff','#b6a4ff','#b6a4ff','#6fe3c1','#6fe3c1','#6fe3c1','#6fe3c1','#6fe3c1','#ffb45e','#ffb45e','#ffb45e','#ff7aa8'];$$('#mini i').forEach(function(e,i){setTimeout(function(){e.style.background=c[i];e.classList.add('f')},reduce?0:i*90)});$('#miniT').textContent='紫は共感、緑は中身、橙は予告、桃色が発売日';return '14日分を管理表に追加。毎朝7時20分に、その日の分を承認カードで届けます。'},
+  ng:'表への書き込みはなし。14本の下書きは、会話の中に残してあります。'},
+ sales:{panes:['repP'],chip:'今週の売上',user:'今週の売上をまとめて、売れた日と投稿を並べて見せて',
+  plan:['Shopifyの注文を読み取り','日ごとに集計','投稿日と照合','レポートを作成'],
+  done:function(){$('#repH').textContent='REPORT　今週の注文（例）';var v=[18,10,34,26,92,48,22],b=$('#bars');b.innerHTML=v.map(function(x,i){return '<i class="'+(i===4?'hi':'')+'"></i>'}).join('');setTimeout(function(){$$('i',b).forEach(function(e,i){e.style.height=v[i]+'%'})},60);$('#repT').textContent='注文6件、売上5,880円。金曜に3件。';
+   return '読み取りだけなので、確認なしで進めました。<br><br>金曜に注文が集中。前日の木曜に出した「中身を1つ公開」の投稿のあとです。<br><br>来週の案　中身を見せる投稿を2本に増やす。'}},
+ reply:{panes:['mailP'],chip:'問い合わせの返信',user:'未返信の問い合わせに、返信の下書きを作って',
+  plan:['Gmailで未返信を確認','内容で分類','返信の下書きを作成','返金の相談は、下書きを作らず報告'],
+  pre:function(){$('#mail').innerHTML='<div class="z-mail" id="m1"><b>Re: ファイルの受け取り方<small class="d">下書き</small></b>ご購入ありがとうございます。ファイルは、購入時のメールに…</div><div class="z-mail"><b>Re: スマホでも見られますか<small class="d">下書き</small></b>はい、PDFなのでスマホでもご覧いただけます。</div><div class="z-mail"><b>返金について<small class="a">要確認</small></b>下書きは未作成。内容の確認をお願いします。</div>'},
+  ap:{title:'メールを送信します',rows:[['件名','Re: ファイルの受け取り方'],['宛先','お客さま 1名'],['本文','ご購入ありがとうございます。ファイルは、購入時のメールに記載のリンクから受け取れます。']],more:'送信したメールは取り消し不可。ほかの2通は、下書きと要確認のまま残ります。'},
+  ok:function(){var m=$('#m1 small');m.className='s';m.textContent='送信済み';return '1通を送信。残りは下書きのまま、返金の相談は要確認として残してあります。'},
+  ng:'送信はなし。3通とも、Gmailの下書きと受信箱にそのまま残っています。'}
+};
+var msgs=$('#msgs'),busy=false,cur=null;
+function say(cls,html){var d=el('div',cls,html);msgs.appendChild(d);while(msgs.children.length>7)msgs.removeChild(msgs.firstChild);return d}
+async function run(key){if(busy)return;busy=true;cur=key;var s=SC[key];['feedP','sheetP','repP','shopP','calP','mailP'].forEach(function(id){$('#'+id).hidden=s.panes.indexOf(id)<0});$$('#chips button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-k')===key))});
+  msgs.innerHTML='';say('z-m-u',esc(s.user));await sleep(500);
+  var a=say('z-m-a','<small>MUSE</small><span class="z-dots"><i></i><i></i><i></i></span>');await sleep(900);
+  a.innerHTML='<small>MUSE</small>段取りができたので、順番に進めます。<ul class="z-plan">'+s.plan.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul>';
+  var li=$$('li',a);for(var i=0;i<li.length;i++){li[i].className='run';await sleep(700);li[i].className='done'}
+  await sleep(300);if(s.pre)s.pre();
+  if(s.ap){var c=el('div','z-ap','<h4>承認が必要です　'+s.ap.title+'</h4><dl>'+s.ap.rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'}).join('')+'</dl><p class="z-note" hidden style="color:#6b6480;margin-bottom:8px">'+s.ap.more+'</p><div class="bt"><button type="button" class="y" data-a="once">1回だけ許可</button><button type="button" data-a="task">このタスクを許可</button><button type="button" class="n" data-a="deny">却下</button><button type="button" data-a="more">詳細を見る</button></div>');msgs.appendChild(c);
+   c.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-a');if(k==='more'){$('p',c).hidden=false;b.remove();return}
+    c.remove();if(k==='deny'){say('z-m-u','却下');say('z-m-a','<small>MUSE</small>'+s.ng)}else{say('z-m-u',k==='once'?'1回だけ許可':'このタスクを許可');say('z-m-a','<small>MUSE</small>'+s.ok()+(k==='task'?'<br><br>このタスクの中では、同じ種類の操作を確認なしで進めます。':''))}})}
+  else say('z-m-a','<small>MUSE</small>'+s.done());
+  busy=false}
+var chips=$('#chips');Object.keys(SC).forEach(function(k){var b=el('button','z-chip',SC[k].chip);b.type='button';b.setAttribute('data-k',k);b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){run(k)});chips.appendChild(b)});
+$('#chatf').addEventListener('submit',function(e){e.preventDefault();var v=$('#chati').value.trim();if(!v||busy)return;$('#chati').value='';
+  var k=/発売|告知|カレンダー/.test(v)?'launch':/売上|注文/.test(v)?'sales':/問い合わせ|返信|メール/.test(v)?'reply':/商品|shop|販売|コード|登録/i.test(v)?'shop':/振り返|分析|レポート|数字/.test(v)?'report':/投稿|threads|スレッズ|毎朝/i.test(v)?'threads':null;
+  if(k){run(k);return}msgs.innerHTML='';say('z-m-u',esc(v));say('z-m-a','<small>MUSE</small>この体験版で試せるのは、上に並んだ6つの依頼。実際のMuseなら、同じ調子で話しかけるだけで段取りから始まります。')});
+say('z-m-a','<small>MUSE</small>おはようございます。上の依頼から1つ選んで、作業の進み方を試してみてください。');
+
+/* ===== 24時間ダイヤル ===== */
+var TK=[
+ {h:6.5,t:'06:30',w:'毎朝',n:'ネタ集め',d:'自分の分野のニュースを5本、出典つきで要約',p:'毎朝6時30分に、【自分の分野】の新しい話題を5本集めて、出典のリンクつきで3行ずつ要約して届ける。'},
+ {h:7.33,t:'07:20',w:'毎朝',n:'Threadsの承認依頼',d:'管理表の今日の行を、承認カードで届ける',p:'毎朝7時20分に1回だけ、Googleスプレッドシート【投稿管理表】を開き、日付が今日で状態が「未投稿」の行を探す。見つかったら、投稿先と本文を見せて承認を求める。承認されたら【@アカウント名】のThreadsに投稿し、状態を「投稿済み」に変えて、投稿のURLと時刻を書き込む。「投稿済み」と「中止」の行には触れない。',on:1},
+ {h:9,t:'09:00',w:'月曜',n:'週の振り返り',d:'先週の反応と、今週試すこと3つ',p:'毎週月曜9時に、Instagramの【@アカウント名】とThreadsの【@アカウント名】の直近7日間を振り返る。反応のよかった投稿、考えられる理由、今週試すこと3つをまとめて、会話に届ける。取得できない数字は「未取得」と書く。',on:1},
+ {h:12,t:'12:00',w:'毎日',n:'返信の下書き',d:'問い合わせメールの返信を下書きまで',p:'毎日12時に、Gmailの未返信の問い合わせを確認して、返信の下書きを作る。送信はしない。件数と要点を会話に届ける。'},
+ {h:18,t:'18:00',w:'木曜',n:'来週の下書き',d:'投稿7本を作って、管理表に追加',p:'毎週木曜18時に、来週分のThreads投稿を7本作り、【投稿管理表】に日付順で追加する。状態は「未投稿」。月曜の振り返りで反応がよかった型を優先する。1本は500字以内。',on:1},
+ {h:20,t:'20:00',w:'金曜',n:'売上のまとめ',d:'Shopifyの今週の売上と、売れた商品',p:'毎週金曜20時に、Shopifyの今週の注文数、売上、売れた商品の上位3つを集計して届ける。先週との差も添える。読み取りだけで行う。'},
+ {h:21,t:'21:00',w:'日曜',n:'記事の下書き',d:'noteに貼る記事を1本、下書きまで',p:'毎週日曜21時に、今週いちばん反応のよかった投稿を元に、noteに貼る記事の下書きを1本作る。見出し3つ、2,000字前後。公開はしない。'}
+];
+var svg=$('#dialsvg'),NS='http://www.w3.org/2000/svg';
+function pos(h,r){var a=(h/24)*Math.PI*2-Math.PI/2;return [100+Math.cos(a)*r,100+Math.sin(a)*r]}
+(function(){var h='',i;for(i=0;i<24;i++){var p=pos(i,i%6===0?80:84),q=pos(i,90);h+='<line x1="'+p[0].toFixed(1)+'" y1="'+p[1].toFixed(1)+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'" stroke="'+(i%6===0?'#b6a4ff':'#4a4080')+'" stroke-width="'+(i%6===0?1.6:.8)+'"/>'}
+  [[0,'0'],[6,'6'],[12,'12'],[18,'18']].forEach(function(x){var p=pos(x[0],71);h+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+3).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#8f88b8" font-family="monospace">'+x[1]+'</text>'});
+  h+='<g class="z-hand" id="hand"><line x1="100" y1="48" x2="100" y2="16" stroke="#ffb45e" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="16" r="3" fill="#ffb45e"/></g><g id="dots"></g>';svg.innerHTML=h})();
+function showT(k){var t=TK[k];$('#dct').textContent=t.t;$('#dcs').textContent=t.w+'　'+t.n;$('#hand').style.transform='rotate('+(t.h/24*360)+'deg)'}
+function drawDial(){var g=$('#dots');g.innerHTML='';TK.forEach(function(t,k){if(!t.on)return;var p=pos(t.h,90),c=document.createElementNS(NS,'circle');c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1));c.setAttribute('r','6');c.setAttribute('fill','#6fe3c1');c.setAttribute('stroke','#0c0a1d');c.setAttribute('stroke-width','2');c.setAttribute('class','z-dot');c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-label',t.t+' '+t.n);c.addEventListener('click',function(){showT(k)});c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showT(k)}});g.appendChild(c)});
+  var on=TK.filter(function(t){return t.on});
+  $('#dialout').textContent=on.length?'次の定期タスクを、日本時間で登録してください。\n\n'+on.map(function(t,i){return (i+1)+'. '+t.p}).join('\n\n')+'\n\n共通のルール\n・公開、送信、購入の前には、必ず内容を見せて承認を求める\n・取得できない数字は、推測で埋めずに「未取得」と書く\n・登録が終わったら、予定の一覧（曜日と時刻）を見せる':'仕事にチェックを入れると、ここに依頼文が出ます。'}
+var tasks=$('#tasks');TK.forEach(function(t,k){var l=el('label','z-task'+(t.on?' on':''),'<input type="checkbox"'+(t.on?' checked':'')+'><time>'+t.w+' '+t.t+'</time><span>'+t.n+'<small>'+t.d+'</small></span>');$('input',l).addEventListener('change',function(e){t.on=e.target.checked;l.classList.toggle('on',t.on);drawDial();if(t.on)showT(k)});tasks.appendChild(l)});
+drawDial();showT(1);
+$('#dialcp').addEventListener('click',function(){copy($('#dialout').textContent,this)});
+
+/* ===== 操作画面の自動再生 ===== */
+var HD=function(t){return '<div class="z-ph-h"><span>'+t+'</span><i id="av"></i></div>'};
+var OPS=[
+ {tab:'① つなぐ',steps:['設定からコネクターを開く','Instagramの Connect を押す','「次へ」で承認して、接続完了'],
+  html:HD('設定')+'<div id="p1"><div class="z-row"><b>一般</b><span>›</span></div><div class="z-row" id="rc"><b>コネクター</b><span>›</span></div><div class="z-row"><b>Permissions</b><span>›</span></div></div><div id="p2" hidden><div class="z-row"><div><b>Gmail</b><small>読み取りのみ</small></div><span class="z-btn g">接続済み</span></div><div class="z-row"><div><b>Googleカレンダー</b></div><span class="z-btn">Connect</span></div><div class="z-row" id="ig"><div><b>Instagram</b><small id="igs">未接続</small></div><span class="z-btn" id="igb">Connect</span></div><div class="z-row"><div><b>Shopify</b></div><span class="z-btn">Connect</span></div></div><div id="p3" hidden class="z-ap" style="margin-top:10px"><h4>Instagramへのアクセス</h4><dl><dt>許可</dt><dd>投稿と数字の読み取り</dd><dt>操作</dt><dd>投稿などは毎回確認</dd></dl><div class="bt"><button type="button" class="y" id="nx">次へ</button></div></div>',
+  run:[['cap','「設定」を開いて、コネクターを選ぶ'],['clk','#rc'],['hide','#p1'],['show','#p2'],['step',1],['cap','つなぎたいアプリの Connect を押す'],['clk','#igb'],['show','#p3'],['step',2],['cap','内容を確かめて「次へ」。公式の画面でログイン'],['clk','#nx'],['hide','#p3'],['set','#igb','接続済み'],['cls','#igb','g'],['set','#igs','読み取りと、確認つきの操作'],['cap','接続完了。パスワードをMuseに教える必要はありません'],['wait',2200]]},
+ {tab:'② 頼む',steps:['チャットに、曜日と時刻つきで頼む','Museが内容を確認して登録','キャンセルするまで続く'],
+  html:HD('メイン')+'<div class="z-msgs" id="om" style="min-height:380px"></div><div class="z-in"><input id="oi" readonly aria-label="入力欄の再現"><button type="button" id="os">送る</button></div>',
+  run:[['cap','やってほしいことを、曜日と時刻つきで書く'],['type','#oi','日本時間の毎週月曜9時に、先週の投稿を振り返るレポートを届けて'],['clk','#os'],['val','#oi',''],['add','#om','z-m-u','日本時間の毎週月曜9時に、先週の投稿を振り返るレポートを届けて'],['step',1],['wait',700],['cap','Museが時刻を確認して、定期タスクとして登録'],['add','#om','z-m-a','<small>MUSE</small>登録しました。<br>毎週月曜 9:00（日本時間）<br>内容　先週の投稿の振り返りレポート'],['step',2],['wait',900],['add','#om','z-m-a','<small>MUSE</small>キャンセルするまで継続。変更したいときは「月曜を火曜に変えて」のように伝えてください。'],['cap','変更も取り消しも、会話で伝えるだけ'],['wait',2400]]},
+ {tab:'③ 確かめる',steps:['右上のアイコンを押す','Upcoming を開く','登録した予定を一覧で確認'],
+  html:HD('メイン')+'<div id="q1"><div class="z-m-a"><small>MUSE</small>おはようございます。今日の予定は2件。</div></div><div id="q2" hidden><div class="z-tabs" style="padding-bottom:8px"><span class="z-tab" id="ta" aria-selected="true">Activity</span><span class="z-tab" id="tu" aria-selected="false">Upcoming</span></div><div id="la"><div class="z-row"><div><b>レポートを作成</b><small>今日 9:02　完了</small></div></div><div class="z-row"><div><b>Threadsに投稿</b><small>今日 7:24　承認ずみ</small></div></div></div><div id="lu" hidden><div class="z-row"><div><b>Threadsの承認依頼</b><small>毎朝 7:20</small></div></div><div class="z-row"><div><b>週の振り返り</b><small>毎週月曜 9:00</small></div></div><div class="z-row"><div><b>来週の下書き</b><small>毎週木曜 18:00</small></div></div></div></div>',
+  run:[['cap','画面上のアシスタントのアイコンを押す'],['clk','#av'],['hide','#q1'],['show','#q2'],['step',1],['cap','やったことは Activity、これからの予定は Upcoming'],['clk','#tu'],['attr','#tu','aria-selected','true'],['attr','#ta','aria-selected','false'],['hide','#la'],['show','#lu'],['step',2],['cap','リマインダーと定期タスクが、時刻つきで並ぶ'],['wait',2600]]},
+ {tab:'④ 承認する',steps:['時刻になると、承認カードが届く','内容を読んで、許可か却下を選ぶ','許可した瞬間に公開、結果が記録される'],
+  html:HD('メイン')+'<div class="z-msgs" id="am" style="min-height:420px;justify-content:flex-start"><div class="z-m-a"><small>MUSE　7:20</small>今日の投稿が1件あります。</div><div class="z-ap" id="ac"><h4>承認が必要です　Threadsに投稿します</h4><dl><dt>投稿先</dt><dd>@your_account</dd><dt>本文</dt><dd>朝5分の片づけは、机の上の3つだけ。</dd></dl><div class="bt"><button type="button" class="y" id="a1">1回だけ許可</button><button type="button">このタスクを許可</button><button type="button" class="n">却下</button></div></div></div>',
+  run:[['cap','決めた時刻に、承認カードが届く'],['wait',1400],['step',1],['cap','投稿先と本文を読んで、許可を押す'],['clk','#a1'],['hide','#ac'],['add','#am','z-m-u','1回だけ許可'],['step',2],['wait',500],['add','#am','z-m-a','<small>MUSE　7:24</small>投稿完了。管理表に、URLと時刻を記録してあります。'],['cap','許可した瞬間に公開。朝の作業は、ここまで'],['wait',2600]]},
+ {tab:'⑤ 商品を登録',steps:['PDFを渡して、下書き登録を頼む','書き込みの内容を承認','下書きの商品ができる'],
+  html:HD('メイン')+'<div class="z-msgs" id="sm" style="min-height:380px;justify-content:flex-start"></div><div class="z-in"><input id="si" readonly aria-label="入力欄の再現"><button type="button" id="ss">送る</button></div>',
+  run:[['cap','教材のPDFを添えて、下書きでの登録を頼む'],['type','#si','このPDFを、デジタル商品として下書き登録して'],['clk','#ss'],['val','#si',''],['add','#sm','z-m-u','📎 実践シート.pdf<br>このPDFを、デジタル商品として下書き登録して'],['step',1],['wait',600],['cap','Museが商品名と説明文を作り、承認を求める'],['add','#sm','z-ap','<h4>承認が必要です　Shopifyに書き込みます</h4><dl><dt>商品名</dt><dd>朝5分の片づけ 実践シート</dd><dt>種類</dt><dd>デジタル商品（下書き）</dd><dt>価格</dt><dd>980円</dd></dl><div class="bt"><button type="button" class="y" id="sy">1回だけ許可</button><button type="button" class="n">却下</button></div>'],['wait',900],['clk','#sy'],['step',2],['add','#sm','z-m-a','<small>MUSE</small>下書きを作成。購入者へ、ファイルが自動でメール配信される設定です。'],['add','#sm','z-post','<b>朝5分の片づけ 実践シート</b>980円　デジタル商品<br><small>状態　下書き</small>'],['cap','公開は、説明文を読み直してから別に指示'],['wait',2600]]},
+ {tab:'⑥ 売上を見る',steps:['金曜の夜に、レポートが届く','売れた日と投稿を見比べる','来週の作戦を受け取る'],
+  html:HD('メイン')+'<div class="z-msgs" id="rm" style="min-height:440px;justify-content:flex-start"><div class="z-m-a"><small>MUSE　金曜 20:00</small>今週の売上をまとめました。</div><div class="z-pane" id="rp" hidden><h4>今週の注文（例）</h4><div class="z-bars" id="rb"><i style="--h:18%"></i><i style="--h:10%"></i><i style="--h:34%"></i><i style="--h:26%"></i><i class="hi" style="--h:92%"></i><i style="--h:48%"></i><i style="--h:22%"></i></div><p class="z-note" style="color:#a9a2c9;margin-top:6px">月　火　水　木　金　土　日</p></div></div>',
+  run:[['cap','登録しておいた時刻に、レポートが届く'],['wait',900],['show','#rp'],['wait',200],['cls','#rb','go'],['step',1],['cap','注文が伸びた日が、一目で分かる'],['wait',1600],['add','#rm','z-m-a','<small>MUSE</small>金曜に注文が集中。前日の木曜に出した「中身を見せる投稿」のあとです。'],['step',2],['wait',900],['add','#rm','z-m-a','<small>MUSE</small>来週の案　中身を見せる投稿を2本に増やす。'],['cap','数字の読み取りだけなので、承認なしで届く'],['wait',2600]]},
+ {tab:'⑦ 専用の画面',steps:['ほしい画面を、言葉で頼む','MuseがSpacesに画面を作る','毎朝、同じ場所で数字を確認'],
+  html:HD('メイン')+'<div class="z-msgs" id="pm" style="min-height:150px;justify-content:flex-start"></div><div id="pt" hidden><p style="font:600 11px var(--f-m);letter-spacing:.14em;color:#b6a4ff;margin:6px 0">SPACE　販売ボード</p><div class="z-tg" id="pg"></div></div><div class="z-in" style="margin-top:10px"><input id="pi" readonly aria-label="入力欄の再現"><button type="button" id="ps">送る</button></div>',
+  run:[['cap','毎朝見たい数字を、言葉で伝える'],['type','#pi','今週の売上、注文、承認待ち、次の投稿を1画面で見せて'],['clk','#ps'],['val','#pi',''],['add','#pm','z-m-u','今週の売上、注文、承認待ち、次の投稿を1画面で見せて'],['step',1],['add','#pm','z-m-a','<small>MUSE</small>Spacesに「販売ボード」を作りました。'],['cap','Museの中に、自分専用の画面ができる'],['show','#pt'],['add','#pg','z-tile','<small>今週の売上</small><b>5,880円</b>'],['add','#pg','z-tile','<small>注文</small><b>6件</b>'],['add','#pg','z-tile','<small>承認待ち</small><b>1件</b>'],['add','#pg','z-tile','<small>次の投稿</small><b>7:20</b>'],['step',2],['cap','つながる先の内容で、中身が更新される'],['wait',2800]]}
+];
+var ostage=$('#ostage'),otabs=$('#otabs'),tok=0,paused=false,oi=0,ovis=false;
+OPS.forEach(function(o,i){var b=el('button','z-tab',o.tab);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.addEventListener('click',function(){play(i)});otabs.appendChild(b)});
+async function hold(my){while(paused&&my===tok)await new Promise(function(r){setTimeout(r,120)})}
+async function w(ms,my){await sleep(ms);await hold(my)}
+async function play(i){var my=++tok;oi=i;var o=OPS[i];$$('button',otabs).forEach(function(b,k){b.setAttribute('aria-selected',String(k===i))});
+  ostage.innerHTML=o.html+'<div class="z-cur" id="cur"></div>';$('#osteps').innerHTML=o.steps.map(function(s,k){return '<li class="'+(k===0?'cur':'')+'">'+s+'</li>'}).join('');$('#ocap').textContent='　';
+  var q=function(s){return $(s,ostage)},cur=q('#cur');
+  for(var n=0;n<o.run.length;n++){if(my!==tok)return;var s=o.run[n],a=s[0];
+    if(a==='cap'){$('#ocap').textContent=s[1];await w(900,my)}
+    else if(a==='wait')await w(s[1],my)
+    else if(a==='show')q(s[1]).hidden=false
+    else if(a==='hide')q(s[1]).hidden=true
+    else if(a==='set')q(s[1]).textContent=s[2]
+    else if(a==='val')q(s[1]).value=s[2]
+    else if(a==='cls')q(s[1]).classList.add(s[2])
+    else if(a==='attr')q(s[1]).setAttribute(s[2],s[3])
+    else if(a==='add'){var d=el('div',s[2],s[3]);q(s[1]).appendChild(d);await w(500,my)}
+    else if(a==='step'){$$('#osteps li').forEach(function(l,k){l.className=k<s[1]?'done':k===s[1]?'cur':''})}
+    else if(a==='type'){var t=q(s[1]);t.value='';for(var c=0;c<s[2].length;c++){if(my!==tok)return;t.value+=s[2][c];await w(reduce?0:34,my)}await w(300,my)}
+    else if(a==='clk'){var e=q(s[1]),r=e.getBoundingClientRect(),R=ostage.getBoundingClientRect();cur.style.transform='translate('+(r.left-R.left+r.width/2-13)+'px,'+(r.top-R.top+r.height/2-13)+'px)';e.classList.add('hl');await w(800,my);if(my!==tok)return;cur.classList.add('tap');await w(260,my);cur.classList.remove('tap');e.classList.remove('hl')}
+  }
+  $$('#osteps li').forEach(function(l){l.className='done'});await w(1400,my);if(my===tok&&ovis&&!reduce)play((i+1)%OPS.length)}
+$('#opause').addEventListener('click',function(){paused=!paused;this.textContent=paused?'再開':'一時停止'});
+$('#oagain').addEventListener('click',function(){paused=false;$('#opause').textContent='一時停止';play(oi)});
+if('IntersectionObserver' in window){var started=false;new IntersectionObserver(function(es){ovis=es[0].isIntersecting;if(ovis&&!started){started=true;play(0)}}).observe($('#ops'))}else play(0);
+
+/* ===== レシピ ===== */
+var RC=[
+ ['sns','投稿管理表を作る',['表を作る','見本を3行'],'毎朝の投稿の元になる表。日付、本文、状態の3つがそろえば動きます。','Googleスプレッドシートに「投稿管理表」という名前の表を作ってください。\n\n列は、日付、時刻、投稿先のアカウント、本文、状態、投稿のURL、実際の投稿時刻、メモ。\n状態の列は、「未投稿」「投稿済み」「中止」から選ぶ形にする。\n見本を3行入れて、状態は「中止」にしておく。\n別のシートに、使い方を5行で書く。'],
+ ['sns','毎朝、承認だけで投稿',['表を確認','承認カード','!承認','投稿','記録'],'朝に1回だけ表を見に行き、今日の分を承認カードで届ける流れ。確認の回数が少ないほど、利用枠の消費も抑えられます。','毎朝7時20分に1回だけ、「投稿管理表」を確認する定期タスクを登録してください。\n\n・日付が今日で、状態が「未投稿」の行だけを対象にする\n・投稿先と本文を見せて、承認を求める。承認なしでは投稿しない\n・承認されたら【@アカウント名】のThreadsに投稿する\n・投稿できたら、状態を「投稿済み」に変えて、URLと実際の時刻を書き込む\n・「投稿済み」と「中止」の行は、二度と投稿しない\n・本文が500字を超えていたら、投稿せずに知らせる'],
+ ['sns','週の振り返りレポート',['数字を取得','共通点を整理','レポート'],'毎週同じ形のレポートが届くと、先週との違いが一目で分かります。','日本時間の毎週月曜9時に、Instagramの【@アカウント名】とThreadsの【@アカウント名】の直近7日間を振り返るタスクを登録してください。\n\n出してほしいもの\n1. 投稿ごとの表（日付、形式、冒頭の1文、いいね、コメント）\n2. 反応が多かった投稿を3つと、考えられる理由\n3. 今週試すことを3つ\n4. 先週との比較\n\n取得できない数字は空欄のままにして、推測で埋めないでください。公開や送信は行わず、会話にレポートを届けるだけにしてください。'],
+ ['sns','来週分の下書きを7本',['先週の型を参照','下書き7本','表に追加','!読み直す'],'反応のよかった型を元に、来週の分をまとめて用意。読み直しと手直しは自分の目で。','来週分のThreads投稿を7本作って、「投稿管理表」に日付順で追加してください。\n\n・テーマは【　】。読む人は【　】\n・月曜の振り返りで反応がよかった型を、3本以上で使う\n・1本は500字以内。冒頭の1文で内容が分かるようにする\n・数字や制度の話は、出典を確かめられるものだけ\n・状態は「未投稿」。投稿はまだしない\n\n追加が終わったら、7本の冒頭の1文を一覧で見せてください。'],
+ ['sns','ほかのアカウントを調べる',['条件で探す','投稿を集める','型を抽出'],'有名かどうかより、ジャンルと規模が自分に近いアカウントを選ぶと、使える型が見つかります。','次の条件に合うInstagramのアカウントを5つ探して、直近30日の投稿を調べてください。\n\n条件　ジャンルは【　】、フォロワーは【1,000〜30,000】人、プロフィールから商品や相談に誘導している\n\n出してほしいもの\n1. 選んだアカウントの一覧と、選んだ理由\n2. 投稿ごとの表（投稿日、形式、冒頭の文、いいね、コメント）\n3. 反応が多い投稿に共通する型を3つ\n\n取得できない数字は「未取得」と書いてください。'],
+ ['sns','リールの企画とキャプション',['企画3案','構成表','キャプション','!撮影と編集'],'撮影と編集は自分で。Museには、冒頭の見せ方と秒ごとの構成、文章を任せます。','Instagramのリールを1本作ります。企画とキャプションを用意してください。\n\nテーマ【　】　長さ【30秒】　見てほしい人【　】\n\n1. 冒頭3秒の見せ方を3案\n2. 秒数ごとの構成表（映すもの、話す言葉、画面の文字）\n3. キャプションを2案（最初の1行で内容が分かる、300字以内、ハッシュタグは5つまで）\n\nスマホ1台で撮れる範囲にしてください。'],
+ ['sell','教材をデジタル商品にする',['説明文を作る','下書き登録','!内容を確認','公開'],'Shopifyのつながる先は、ファイルやリンクを商品にして、購入者へ自動でメール配信する形に対応。まず下書きで作らせます。','添付のPDFを、Shopifyのデジタル商品として下書きで登録してください。\n\n・商品名の案を3つ出して、私が選んでから登録する\n・説明文は、誰のどんな悩みに役立つか、中身の一覧、受け取り方の3つを書く\n・価格は【　】円\n・購入した人に、ファイルが自動でメール配信される設定にする\n・状態は下書き。公開は、私が「公開して」と言ってから'],
+ ['sell','発売記念の割引コード',['コード作成','!承認','告知文3本'],'割合で引くコードは、つながる先から作成可能。金額固定の割引と、既存コードの変更は対象外です。','Shopifyで、次の割引コードを作ってください。作る前に内容を見せて、承認を求めてください。\n\nコード【LAUNCH20】　割引【20%】　対象【商品名】\n\nあわせて、このコードを案内するThreadsの投稿文を3本作って、「投稿管理表」に追加してください。期限は【　月　日】まで、と本文に入れます。'],
+ ['sell','週の売上レポート',['注文を集計','投稿と照合','レポート'],'注文と分析は読み取りで取得可能。どの投稿のあとに売れたかを並べると、次の一手が見えます。','日本時間の毎週金曜20時に、Shopifyの今週の売上をまとめるタスクを登録してください。\n\n・注文数、売上、売れた商品の上位3つ\n・先週との差\n・今週のThreadsとInstagramの投稿日と並べて、売上が動いた日を示す\n\n読み取りだけで行い、商品や注文は変更しないでください。'],
+ ['sell','noteの記事を下書きまで',['反応のよい投稿を選ぶ','記事の下書き','!貼り付けて公開'],'noteにはつながる先がないため、下書きまでを任せて、貼り付けと公開は自分で行います。','今週いちばん反応のよかったThreadsの投稿を元に、noteに貼る記事の下書きを作ってください。\n\n・題名の案を5つ\n・見出しは3つ、全体で2,000字前後\n・無料で読める部分と、有料にする部分の区切りを提案する\n・最後に、関連する商品への案内を2行\n\n数字や体験談は、私が書いた内容だけを使い、足りない所は【要追記】と書いてください。'],
+ ['sell','問い合わせの返信を下書き',['未返信を確認','下書き作成','!読んで送信'],'送信は取り消せない操作。下書きまでを自動にして、送るのは自分で読んでから。','毎日12時に、Gmailで未返信の問い合わせメールを確認して、返信の下書きを作ってください。\n\n・返信は丁寧な言葉で、200字以内\n・返金、契約、個人情報に関わる内容は、下書きを作らずに私へ知らせる\n・送信はしない。件数と要点を会話に届ける'],
+ ['sell','発売までの告知カレンダー',['日程を逆算','投稿文を作成','表に追加','!確認'],'発売日から逆算して、気づいてもらう、中身を見せる、発売を知らせる、の流れを表に並べます。','【　月　日】に【商品名】を発売します。発売日までの14日間の告知カレンダーを作ってください。\n\n・前半は悩みへの共感と考え方、中盤は中身の一部と作った理由、直前は発売日と受け取り方\n・1日1本、Threadsの投稿文にする。500字以内\n・「投稿管理表」に日付順で追加し、状態は「未投稿」\n・誇張した表現や、成果の約束は入れない'],
+ ['base','発信のルールを覚えさせる',['ルールを伝える','記憶に保存','以後は自動で反映'],'Museは大事なことを覚えて、次の会話にも反映。最初に決まりを渡しておくと、毎回の指示が短くなります。','これから伝える内容を、私の発信のルールとして覚えてください。\n\n・発信のテーマ【　】　読む人【　】\n・文体は、ですます調に体言止めを混ぜる。同じ語尾を続けない\n・使わない言葉【　】\n・数字は、出典を確かめられるものだけ\n・公開、送信、購入の前には必ず確認する\n\n覚えた内容を、箇条書きで見せてください。'],
+ ['base','できることを一覧にさせる',['接続を確認','表にまとめる'],'アカウントごとに、できること、できないこと、条件つきのことを最初に表にさせると、あとの依頼で迷いません。','いまつながっているInstagram、Threads、Facebookのアカウントごとに、次の操作が「できる」「できない」「条件つき」のどれかを表にしてください。\n\nフィード投稿、リール投稿、ストーリーズ投稿、コメントへの返信、DMへの返信、数字の取得\n\n確認だけを行い、投稿や送信はしないでください。'],
+ ['base','朝のネタ集め',['情報を集める','要約して届ける'],'毎朝、自分の分野の新しい話題が届く形。一次情報のリンクを付けさせると、確認が楽になります。','毎朝6時30分に、【自分の分野】の新しい話題を5本集めて届けてください。\n\n・公式の発表や一次情報を優先し、リンクを付ける\n・1本につき3行で要約\n・私の発信に使えそうな切り口を、1本につき1つ添える\n・すでに届けた話題は除く'],
+ ['base','定期タスクの棚卸し',['一覧を出す','不要なものを停止'],'定期タスクは、キャンセルするまで動き続けます。月に1回、要らなくなったものを止めておくと安心。','いま登録されているリマインダーと定期タスクを、すべて一覧で見せてください。\n\nそれぞれ、曜日と時刻、内容、最後に動いた日を書いてください。そのうえで、30日以上使われていないものがあれば、止める候補として教えてください。止めるのは、私が指示してからにしてください。']
+];
+var recs=$('#recs');
+function drawRec(g){recs.innerHTML='';RC.filter(function(r){return r[0]===g}).forEach(function(r){var c=el('div','z-rc');c.innerHTML='<h3>'+r[1]+'</h3><div class="z-flow">'+r[2].map(function(f,i){var me=f.charAt(0)==='!';return (i?'<i>→</i>':'')+'<span class="'+(me?'me':'')+'">'+(me?f.slice(1):f)+'</span>'}).join('')+'</div><p class="z-note" style="font-size:14px">'+r[3]+'</p><div class="z-cd" style="margin-top:0"><pre></pre><button type="button" class="z-cp">コピー</button></div>';$('pre',c).textContent=r[4];$('.z-cp',c).addEventListener('click',function(){copy(r[4],this)});recs.appendChild(c)})}
+$$('.z-seg [data-g]').forEach(function(b){b.addEventListener('click',function(){$$('.z-seg [data-g]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});drawRec(b.getAttribute('data-g'))})});
+drawRec('sns');
+
+/* ===== 承認の決め方 ===== */
+var ACT=[['自分の投稿と、いいねの数を読む',0,1],['Museの中で下書きを作る',0,0],['管理表に結果を書き込む',1,1],['Threadsに投稿する',1,1],['メールを送信する',1,1],['購入や支払いをする',1,1],['初めてのサイトを開く',1,1],['許可ずみのサイトを開く',0,1]];
+function drawAct(m){$('#acts').innerHTML=ACT.map(function(a){var ask=m==='all'?a[2]:a[1];return '<div class="z-act"><span>'+a[0]+'</span><span class="z-st '+(ask?'ask':'go')+'">'+(ask?'止まって確認':'そのまま進む')+'</span></div>'}).join('')}
+$$('#modes button').forEach(function(b){b.addEventListener('click',function(){$$('#modes button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});drawAct(b.getAttribute('data-m'))})});
+drawAct('some');
+
+/* ===== 追加: 見出しの番号をふり直す ===== */
+$$('.z-k').forEach(function(k,i){k.textContent=k.textContent.replace(/^\d+/,(i<10?'0':'')+i)});
+
+/* ===== 追加: 30秒の流れ ===== */
+(function(){var P=[['m','☾','ネタ集め','6:30','Museが、あなたの分野の新しい話題を集めて要約。朝、起きる前に終わっています。'],['m','✎','下書き','夜のうち','反応のよかった型を元に、投稿文を作って管理表へ。来週の分までまとめて用意。'],['y','✓','承認','7:24','届いたカードを読んで、許可を押す。あなたの出番は、ここだけ。'],['m','↗','投稿','7:24','許可した瞬間に公開。管理表には、URLと時刻が自動で記録されます。'],['c','¥','購入','日中','投稿を見た人が、商品ページへ。ここはお客さんの行動で、Museは関わりません。'],['m','✉','自動で納品','すぐ','デジタル商品は、購入した人へ自動でメール配信。寝ていても届きます。'],['m','▤','売上レポート','金曜 20:00','今週の注文と、売れた日の投稿をまとめて報告。来週の案も添えて。']];
+  var box=$('#pnodes'),fill=$('#pfill'),cap=$('#pcap'),cur=0,vis=false,hold=0;
+  P.forEach(function(p,i){var b=el('button','z-pn '+p[0],'<i>'+p[1]+'</i><b>'+p[2]+'</b><small>'+p[3]+'</small>');b.type='button';b.addEventListener('click',function(){hold=3;go(i)});box.appendChild(b)});
+  function go(i){cur=i;$$('.z-pn',box).forEach(function(n,k){n.classList.toggle('on',k===i);n.classList.toggle('past',k<i)});var v=(i/(P.length-1)*100)+'%';if(matchMedia('(max-width:700px)').matches){fill.style.height=v;fill.style.width=''}else{fill.style.width=v;fill.style.height=''}
+    cap.innerHTML='<b>'+P[i][2]+'　'+({m:'Museがやる',y:'あなたがやる',c:'お客さんの行動'})[P[i][0]]+'</b>'+P[i][4]}
+  go(0);if(!reduce){if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe($('#pipe'));else vis=true;setInterval(function(){if(!vis)return;if(hold>0){hold--;return}go((cur+1)%P.length)},2100)}
+  window.addEventListener('resize',function(){go(cur)})})();
+
+/* ===== 追加: 販売の流れ ===== */
+(function(){var F=[
+ ['STEP 1','知ってもらう','1,200人','投稿を見る',100,['毎朝の投稿を、承認つきで公開','反応のよかった型で、来週の下書きを用意','ほかのアカウントの型を調査'],['承認を押す','体験や意見を1行足す'],'sns',null,'投稿のレシピを見る'],
+ ['STEP 2','興味を育てる','180人','プロフィールへ',15,['無料プレゼントの原稿を作成','noteに貼る記事の下書き','売れそうなテーマを反応から抽出'],['記事の貼り付けと公開','事実と数字の確認'],'sell','make','商品づくりのレシピを見る'],
+ ['STEP 3','買ってもらう','24人','商品ページへ',2,['デジタル商品の下書き登録','販売ページの文章づくり','発売までの告知14日分と割引コード'],['価格の決定','公開の指示と承認'],'sell','launch','発売のレシピを見る'],
+ ['STEP 4','届ける','6人','購入',0.5,['購入者へのファイル配信（Shopifyの機能）','お礼と使い方の案内文を用意','問い合わせの返信を下書き'],['返信を読んで送信','返金などの判断'],'sell','after','購入後のレシピを見る'],
+ ['STEP 5','続けてもらう','2人','もう一度買う',0.17,['週の売上レポート','よくある質問を集めて商品を改善','販売ボードで毎朝の数字を表示'],['次に作る商品を決める','感想をくれた人へのお礼'],'sell','review','振り返りのレシピを見る']];
+  var box=$('#fun'),fd=$('#fd');
+  F.forEach(function(f,i){var b=el('button','z-fs','<small>'+f[0]+'</small><b>'+f[1]+'</b><em>'+f[2]+'</em><span>'+f[3]+'</span><div class="bar"><i></i></div>');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.addEventListener('click',function(){pick(i)});box.appendChild(b)});
+  function pick(i){var f=F[i];$$('.z-fs',box).forEach(function(n,k){n.setAttribute('aria-selected',String(k===i))});
+    fd.innerHTML='<div><h3 class="m">Museに任せる</h3><ul>'+f[5].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div><div><h3 class="y">自分でやる</h3><ul>'+f[6].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div><button type="button" class="z-b">'+f[9]+' →</button>';
+    $('button',fd).addEventListener('click',function(){$$('.z-seg [data-g]').forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-g')===f[7]))});drawRec(f[7],f[8]);$('#recipe').scrollIntoView()})}
+  pick(2);
+  function grow(){$$('.z-fs .bar i',box).forEach(function(e,k){e.style.width=Math.max(4,Math.sqrt(F[k][4])*10)+'%'})}
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){grow();io.disconnect()}},{threshold:.3});io.observe(box)}else grow()})();
+
+/* ===== 追加: 発売の14日 ===== */
+(function(){var C={a:'#b6a4ff',b:'#6fe3c1',c:'#ffb45e',d:'#ff7aa8'},PH={a:'共感と考え方',b:'中身と作った理由',c:'予告と質問への答え',d:'発売'};
+  var D=[['a','悩みの場面を描く','片づけても、3日で元に戻る。そんな机、ありませんか。'],['a','原因を言葉にする','散らかる机には、物の「帰る場所」が決まっていない共通点。'],['a','自分の失敗談','収納グッズを買い足して、かえって物が増えた話。'],['a','考え方を1つ渡す','片づけは、朝の5分だけと決める。'],['a','読者に質問する','机の上で、いちばん場所を取っている物は何ですか。'],
+   ['b','作っている物を見せる','いま、朝5分で終わる手順を1枚の紙にまとめています。'],['b','中身を1つ公開','手順の1番目は、ペン立てを空にすること。'],['b','作った理由','続かなかった自分が、続けられた形だけを残しました。'],['b','試した人の声','先に試した友人から、3日続いたと連絡が来ました。'],['b','向いている人、向かない人','大がかりな模様替えをしたい人には、向きません。'],
+   ['c','発売日を知らせる','実践シート、3日後の朝に出します。'],['c','届いた質問に答える','「スマホでも見られますか」への答え。'],['c','受け取り方の説明','購入すると、すぐメールでファイルが届きます。'],['d','発売','朝5分の片づけ 実践シート、本日から受け取れます。']];
+  var cal=$('#cal'),timer=null;
+  D.forEach(function(d,i){var b=el('button','z-day','<b>'+(i+1)+'</b><small>'+(i===13?'発売日':'日目')+'</small>');b.type='button';b.style.setProperty('--c',C[d[0]]);b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',(i+1)+'日目 '+d[1]);b.addEventListener('click',function(){stop();fillTo(13);show(i)});cal.appendChild(b)});
+  function show(i){var d=D[i];$$('.z-day',cal).forEach(function(n,k){n.setAttribute('aria-pressed',String(k===i))});
+    $('#cald').innerHTML='<span class="z-stg" style="font:600 11px var(--f-m);letter-spacing:.1em;color:var(--amber)">'+(i+1)+'日目　'+PH[d[0]]+'</span><h3>'+d[1]+'</h3><p class="ex">'+d[2]+'</p><p class="z-note" style="margin-top:8px">書き出しは例。自分の体験と商品に置き換えて使います。</p>'}
+  function fillTo(n){$$('.z-day',cal).forEach(function(e,k){e.classList.toggle('f',k<=n)})}
+  function stop(){if(timer){clearInterval(timer);timer=null;$('#calplay').textContent='▶ 再生'}}
+  function play(){stop();var n=-1;fillTo(-1);$('#calplay').textContent='■ 停止';timer=setInterval(function(){n++;fillTo(n);show(n);if(n>=13)stop()},reduce?40:650)}
+  $('#calplay').addEventListener('click',function(){timer?stop():play()});
+  var PR='【　月　日】に【商品名】を発売します。発売日までの14日間の告知カレンダーを作ってください。\n\n・1〜5日目は、悩みへの共感と考え方\n・6〜10日目は、中身の一部と作った理由\n・11〜13日目は、発売日の予告と、届いた質問への答え\n・14日目は、発売の案内と受け取り方\n・1日1本、Threadsの投稿文にする。500字以内\n・「投稿管理表」に日付順で追加し、状態は「未投稿」\n・誇張した表現や、成果の約束は入れない\n\n追加の前に、14本の役割と書き出しを一覧で見せてください。';
+  $('#calpr').textContent=PR;$('#calcp').addEventListener('click',function(){copy(PR,this)});
+  fillTo(13);show(13);
+  if('IntersectionObserver' in window&&!reduce){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){play();io.disconnect()}},{threshold:.4});io.observe(cal)}})();
+
+/* ===== 追加: 販売レシピを増やして、段階でしぼれるようにする ===== */
+var SELL=[
+ ['sell','売れる商品のタネを探す',['反応を集計','悩みを分類','商品案3つ','!1つ選ぶ'],'何を売るか迷ったら、すでに反応が集まっている話題から。コメントに出てくる悩みが、そのまま商品の題材になります。','直近30日のThreadsとInstagramの投稿を振り返って、商品にできそうなテーマを探してください。\n\n1. 反応の多かった投稿を10本選び、扱っている悩みで分類する\n2. コメントに書かれた質問や困りごとを抜き出す\n3. それを元に、デジタル商品の案を3つ出す（題名、誰のどんな悩み向けか、中身の一覧、形式）\n\n取得できない数字は「未取得」と書き、案の根拠にした投稿を示してください。','make'],
+ ['sell','教材の目次と構成を作る',['題材を整理','目次の案','各章の要点','!中身を書く'],'中身を書くのは自分。Museには、読む順番と抜けの確認を任せると、手が止まりにくくなります。','【テーマ】の教材（PDF、20ページ前後）を作ります。目次と構成を作ってください。\n\n・読む人は【　】。読み終えたら【　】ができる状態にしたい\n・章は5つまで。各章に、伝えること3点と、入れる例を1つ\n・最初の1ページで、全体の流れが分かるようにする\n・私が書くべき体験談の箇所には【体験を書く】と印を付ける\n\n最後に、抜けている内容がないかを確認して、足りない点を挙げてください。','make'],
+ ['sell','無料プレゼントを作る',['題材を選ぶ','原稿の下書き','!確認して仕上げ'],'無料で渡す小さな資料は、商品の入口。有料の教材の一部を切り出して作ると、内容がつながります。','【商品名】の入口になる、無料プレゼントの原稿を作ってください。\n\n・形式は、A4で1〜2枚のチェックリスト\n・有料の教材の内容から、すぐ試せる部分だけを切り出す\n・題名の案を5つ\n・最後に、有料の教材で分かることを2行で案内\n\n数字や効果を約束する表現は入れないでください。','make'],
+ ['sell','noteの記事を下書きまで',['反応のよい投稿を選ぶ','記事の下書き','!貼り付けて公開'],'noteにはつながる先がないため、下書きまでを任せて、貼り付けと公開は自分で行います。','今週いちばん反応のよかったThreadsの投稿を元に、noteに貼る記事の下書きを作ってください。\n\n・題名の案を5つ\n・見出しは3つ、全体で2,000字前後\n・無料で読める部分と、有料にする部分の区切りを提案する\n・最後に、関連する商品への案内を2行\n\n数字や体験談は、私が書いた内容だけを使い、足りない所は【要追記】と書いてください。','make'],
+ ['sell','教材をデジタル商品にする',['説明文を作る','下書き登録','!内容を確認','公開'],'Shopifyのつながる先は、ファイルやリンクを商品にして、購入者へ自動でメール配信する形に対応。まず下書きで作らせます。','添付のPDFを、Shopifyのデジタル商品として下書きで登録してください。\n\n・商品名の案を3つ出して、私が選んでから登録する\n・説明文は、誰のどんな悩みに役立つか、中身の一覧、受け取り方の3つを書く\n・価格は【　】円\n・購入した人に、ファイルが自動でメール配信される設定にする\n・状態は下書き。公開は、私が「公開して」と言ってから','page'],
+ ['sell','販売ページの文章を作る',['読む人を整理','構成を作る','文章の下書き','!事実を確認'],'商品ページは、上から順に読めば迷わず買える形に。誇張を入れない指定が、あとの信用を守ります。','【商品名】の販売ページの文章を作ってください。\n\n順番は次の通り\n1. 誰の、どんな場面の悩みか\n2. この商品で分かること（箇条書き5つ）\n3. 中身の一覧と、ページ数や形式\n4. 向いている人、向いていない人\n5. 受け取り方と、よくある質問3つ\n\n・「必ず」「誰でも」のような約束の言葉は使わない\n・私の体験として書く部分は【体験を書く】と印を付ける\n・できあがったら、Shopifyの商品説明に入れる前に全文を見せる','page'],
+ ['sell','発売までの告知カレンダー',['日程を逆算','投稿文を作成','表に追加','!確認'],'発売日から逆算して、共感、中身、予告、発売の順に並べます。上の「発売の14日」と同じ形。','【　月　日】に【商品名】を発売します。発売日までの14日間の告知カレンダーを作ってください。\n\n・1〜5日目は、悩みへの共感と考え方\n・6〜10日目は、中身の一部と作った理由\n・11〜13日目は、発売日の予告と、届いた質問への答え\n・14日目は、発売の案内と受け取り方\n・1日1本、Threadsの投稿文にする。500字以内\n・「投稿管理表」に日付順で追加し、状態は「未投稿」\n・誇張した表現や、成果の約束は入れない','launch'],
+ ['sell','発売記念の割引コード',['コード作成','!承認','告知文3本'],'割合で引くコードは、つながる先から作成可能。金額固定の割引と、既存コードの変更は対象外です。','Shopifyで、次の割引コードを作ってください。作る前に内容を見せて、承認を求めてください。\n\nコード【LAUNCH20】　割引【20%】　対象【商品名】\n\nあわせて、このコードを案内するThreadsの投稿文を3本作って、「投稿管理表」に追加してください。期限は【　月　日】まで、と本文に入れます。','launch'],
+ ['sell','締め切り前の案内を用意',['残り日数を確認','投稿文3本','表に追加','!承認'],'割引の終わりが近づいたら、前日と当日に知らせるだけ。あおる言葉を使わず、事実だけを伝える形に。','割引コード【LAUNCH20】の期限は【　月　日】です。締め切りを知らせるThreadsの投稿文を、前々日、前日、当日の3本作ってください。\n\n・期限の日付と、割引の内容を必ず入れる\n・「今だけ」「残りわずか」のような、事実と違う表現は使わない\n・「投稿管理表」に、該当する日付で追加する。状態は「未投稿」','launch'],
+ ['sell','購入のお礼と使い方の案内',['文面を作る','!通知メールに設定'],'ファイルの配信は、Shopifyが自動で担当。そこに添える言葉を用意しておくと、最初の印象が変わります。','【商品名】を買ってくれた人に送る、お礼と使い方の案内文を作ってください。\n\n・200字以内のお礼\n・ファイルの開き方と、最初に見るページ\n・困ったときの連絡先【　】\n・感想を送ってもらえるとうれしい、という一言\n\n丁寧で、売り込みのない文面にしてください。完成した文は、私がShopifyの通知メールの設定に貼ります。','after'],
+ ['sell','問い合わせの返信を下書き',['未返信を確認','下書き作成','!読んで送信'],'送信は取り消せない操作。下書きまでを自動にして、送るのは自分で読んでから。','毎日12時に、Gmailで未返信の問い合わせメールを確認して、返信の下書きを作ってください。\n\n・返信は丁寧な言葉で、200字以内\n・返金、契約、個人情報に関わる内容は、下書きを作らずに私へ知らせる\n・送信はしない。件数と要点を会話に届ける','after'],
+ ['sell','よくある質問集を育てる',['問い合わせを分類','質問と答えを整理','!確認して掲載'],'同じ質問が3回届いたら、商品ページに答えを書く合図。問い合わせが減り、買う前の不安も減ります。','直近30日の問い合わせメールを読んで、よくある質問をまとめてください。\n\n1. 内容で分類して、件数の多い順に並べる\n2. 上位5つについて、質問と答えの文を作る（答えは100字以内）\n3. 商品ページに足したほうがよい説明があれば提案する\n\n個人の名前やメールアドレスは、まとめに含めないでください。掲載は私が行います。','after'],
+ ['sell','購入者の感想を集める',['依頼文を作る','質問を3つ用意','!送信と掲載の確認'],'感想は、次のお客さんにとっていちばんの判断材料。掲載の前に、本人の許可を取る流れまで入れておきます。','【商品名】を買ってくれた人に、感想をお願いする文面を作ってください。\n\n・150字以内。答えやすい質問を3つ（買う前に迷ったこと、使ってみて変わったこと、どんな人にすすめたいか）\n・感想をSNSや商品ページで紹介してよいかを、必ず尋ねる\n・返信がなくても催促しない前提の、やわらかい言い方\n\n送信は、私が内容を読んでから行います。','after'],
+ ['sell','週の売上レポート',['注文を集計','投稿と照合','レポート'],'注文と分析は読み取りで取得可能。どの投稿のあとに売れたかを並べると、次の一手が見えます。','日本時間の毎週金曜20時に、Shopifyの今週の売上をまとめるタスクを登録してください。\n\n・注文数、売上、売れた商品の上位3つ\n・先週との差\n・今週のThreadsとInstagramの投稿日と並べて、売上が動いた日を示す\n\n読み取りだけで行い、商品や注文は変更しないでください。','review'],
+ ['sell','販売ボードをSpacesで作る',['見たい数字を伝える','画面を作成','毎朝ひらく'],'Spacesは、Museの中に自分専用の画面を作る機能。毎朝ひらく場所を1つにすると、確認が習慣になります。','Spacesに「販売ボード」という画面を作ってください。\n\n載せたいもの\n・今週の売上と注文数（Shopify）\n・承認待ちの件数\n・今日と明日の投稿予定（投稿管理表）\n・今週いちばん反応のよかった投稿\n\n毎朝7時に内容を新しくしてください。取得できない項目は「未取得」と表示し、できない場合は理由を教えてください。','review'],
+ ['sell','月の振り返りと来月の作戦',['売上と投稿を集計','効いた型を抽出','来月の案'],'週のレポートを1か月分ならべると、売上につながる投稿の型が見えてきます。次に作る商品の判断にも。','毎月1日の9時に、先月の振り返りを届けるタスクを登録してください。\n\n・月の売上、注文数、商品ごとの内訳\n・売上が動いた日と、その前後の投稿\n・問い合わせで多かった質問\n・来月試すことを3つと、次に作る商品の案を1つ\n\n読み取りだけで行い、取得できない数字は「未取得」と書いてください。','review']
+];
+RC=RC.filter(function(r){return r[0]!=='sell'}).concat(SELL);
+var STG=[['all','すべて'],['make','商品づくり'],['page','販売ページ'],['launch','発売'],['after','購入後'],['review','振り返り']],STN2={make:'商品づくり',page:'販売ページ',launch:'発売',after:'購入後',review:'振り返り'};
+drawRec=function(g,stage){stage=stage||'all';var sb=$('#stg');sb.hidden=g!=='sell';
+  if(g==='sell'){sb.innerHTML='';STG.forEach(function(s){var b=el('button',null,s[1]);b.type='button';b.setAttribute('aria-pressed',String(s[0]===stage));b.addEventListener('click',function(){drawRec('sell',s[0])});sb.appendChild(b)})}
+  var list=RC.filter(function(r){return r[0]===g&&(g!=='sell'||stage==='all'||r[5]===stage)});
+  $('#reccount').textContent=list.length+'本のレシピ'+(g==='sell'?'（コンテンツ販売は全'+SELL.length+'本）':'');
+  recs.innerHTML='';list.forEach(function(r){var c=el('div','z-rc');c.innerHTML=(r[5]?'<span class="z-stg">'+STN2[r[5]]+'</span>':'')+'<h3>'+r[1]+'</h3><div class="z-flow">'+r[2].map(function(f,i){var me=f.charAt(0)==='!';return (i?'<i>→</i>':'')+'<span class="'+(me?'me':'')+'">'+(me?f.slice(1):f)+'</span>'}).join('')+'</div><p class="z-note" style="font-size:14px">'+r[3]+'</p><div class="z-cd" style="margin-top:0"><pre></pre><button type="button" class="z-cp">コピー</button></div>';$('pre',c).textContent=r[4];$('.z-cp',c).addEventListener('click',function(){copy(r[4],this)});recs.appendChild(c)})};
+drawRec('sell');
+
+})();
+</script>
+</body>
+</html>
